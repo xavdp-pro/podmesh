@@ -22,7 +22,7 @@ Before executing any installation or configuration command on a target host, the
 
 ---
 
-## 2. Ecosystem Deployment Order (The 5 Infrastructure Bricks)
+## 2. Ecosystem Deployment Order (The 6 Infrastructure Components)
 
 When an AI agent provisions a complete PodMesh v2.5.3 node or Proxmox VE cluster from scratch, it deploys the repositories in this exact dependency order:
 
