@@ -1,7 +1,7 @@
-# AI-First Installation, Bootstrap & Configuration Protocol — PodMesh v2.3.0
+# AI-First Installation, Bootstrap & Configuration Protocol — PodMesh v2.5.3
 
 > **Core Directive for Autonomous AI Agents (Claude Code, Codex, Antigravity, Muse, SRE Agents)**:
-> PodMesh v2.3.0 and all its satellites are architected as **100% AI-First, headless-native infrastructure**.
+> PodMesh v2.5.3 and all its satellites are architected as **100% AI-First, headless-native infrastructure**.
 > **Zero web interface is required or used** to install, bootstrap, configure, join, replicate, backup, restore, or audit a PodMesh node or cluster. Web interfaces (`podmesh-cockpit`, `podmesh-docs`) are strictly optional/deferred visual layers.
 > Every operation is deterministically driven via CLI subcommands, environment variables, declarative JSON/systemd configurations, Unix Domain Sockets (`0600`/`0700`), and loopback JSON REST endpoints (`127.0.0.1`).
 
@@ -24,21 +24,37 @@ Before executing any installation or configuration command on a target host, the
 
 ## 2. Ecosystem Deployment Order (The 5 Infrastructure Bricks)
 
-When an AI agent provisions a complete PodMesh v2.3.0 node or Proxmox VE cluster from scratch, it deploys the repositories in this exact dependency order:
+When an AI agent provisions a complete PodMesh v2.5.3 node or Proxmox VE cluster from scratch, it deploys the repositories in this exact dependency order:
 
 | Step | Component Repository | Binary / Artifact | Control Socket / Endpoint | AI Configuration Guide |
 | :---: | :--- | :--- | :--- | :--- |
-| **1** | [`xavdp-pro/podmesh-installer`](https://github.com/xavdp-pro/podmesh-installer) | `podmesh_installerd.py` / `.deb` | `/tmp/podmesh-installer.sock` (JSON IPC) | `podmesh-installer/AI_INSTALL_AND_CONFIG.md` |
-| **2** | [`xavdp-pro/podmesh-meshfs`](https://github.com/xavdp-pro/podmesh-meshfs) | `/usr/local/bin/meshfs` | `/var/lib/meshfs/meshfs.sock` & `127.0.0.1:7443` | `podmesh-meshfs/AI_INSTALL_AND_CONFIG.md` |
-| **3** | [`xavdp-pro/podmesh-pve-plugin`](https://github.com/xavdp-pro/podmesh-pve-plugin) | `MeshFSPlugin.pm` *(Proxmox only)* | `pvesm` CLI & `/etc/pve/storage.cfg` | `podmesh-pve-plugin/AI_INSTALL_AND_CONFIG.md` |
-| **4** | [`xavdp-pro/podmesh-pmbs`](https://github.com/xavdp-pro/podmesh-pmbs) | `/usr/local/bin/pmbs` | `/var/lib/pmbs/pmbs.sock` & `127.0.0.1:8007` | `podmesh-pmbs/AI_INSTALL_AND_CONFIG.md` |
-| **5** | [`xavdp-pro/podmesh`](https://github.com/xavdp-pro/podmesh) *(this repo)* | `podmeshd`, `podmesh-ctl` | `/run/podmesh/api.sock` & `/var/lib/podmesh` | Sections 3–6 below |
+| **1** | [`xavdp-pro/podmesh-installer`](https://github.com/xavdp-pro/podmesh-installer) | `podmesh-installerd` / `.deb` | `/run/podmesh/installer.sock` (JSON IPC) | `podmesh-installer/AI_INSTALL_AND_CONFIG.md` |
+| **2** | [`xavdp-pro/podmesh-meshfs`](https://github.com/xavdp-pro/podmesh-meshfs) | `/usr/bin/meshfs` | `/var/lib/meshfs/meshfs.sock` & `127.0.0.1:7443` | `podmesh-meshfs/AI_INSTALL_AND_CONFIG.md` |
+| **3** | [`xavdp-pro/podmesh-meshfs-s3`](https://github.com/xavdp-pro/podmesh-meshfs-s3) | `/usr/bin/meshfs-s3` | `/var/lib/meshfs/s3.sock` & `127.0.0.1:9000` | `podmesh-meshfs-s3/AI_INSTALL_AND_CONFIG.md` |
+| **4** | [`xavdp-pro/podmesh-pve-plugin`](https://github.com/xavdp-pro/podmesh-pve-plugin) | `MeshFSPlugin.pm` *(Proxmox only)* | `pvesm` CLI & `/etc/pve/storage.cfg` | `podmesh-pve-plugin/AI_INSTALL_AND_CONFIG.md` |
+| **5** | [`xavdp-pro/podmesh-pmbs`](https://github.com/xavdp-pro/podmesh-pmbs) | `/usr/bin/pmbs` | `/var/lib/pmbs/pmbs.sock` & `127.0.0.1:8007` | `podmesh-pmbs/AI_INSTALL_AND_CONFIG.md` |
+| **6** | [`xavdp-pro/podmesh`](https://github.com/xavdp-pro/podmesh) *(this repo)* | `podmeshd`, `podmesh-ctl` | `/run/podmesh/api.sock` & `/var/lib/podmesh` | Sections 3–6 below |
 
 *(Note: `podmesh-cockpit` and `podmesh-docs` are web surfaces and are intentionally excluded from core infrastructure deployment.)*
 
+### 2.1 Zero-Touch Signed APT Installation (`https://deb.xavdp.pro`, Debian 13 Trixie)
+
+All server packages are signed with OpenPGP key `870B 1386 5A81 810E 1910 9668 A7DE 52F6 2814 551B`:
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://deb.xavdp.pro/keys/xavdp-archive-keyring.gpg \
+  | sudo tee /etc/apt/keyrings/xavdp.gpg > /dev/null
+sudo chmod 0644 /etc/apt/keyrings/xavdp.gpg
+printf '%s\n' 'deb [signed-by=/etc/apt/keyrings/xavdp.gpg] https://deb.xavdp.pro/podmesh trixie-stable main' \
+  | sudo tee /etc/apt/sources.list.d/podmesh.list
+sudo apt update
+sudo apt install -y podmesh podmesh-cli podmesh-meshfs podmesh-meshfs-s3 podmesh-backup-server podmesh-pve-plugin podmesh-installer
+```
+
 ---
 
-## 3. Step-by-Step AI Installation of `podmesh` Core (`v2.3.0`)
+## 3. Step-by-Step AI Installation of `podmesh` Core (`v2.5.3`)
 
 ### 3.1 Pre-Flight Verification
 
@@ -108,7 +124,7 @@ install -d -m 0750 /etc/podmesh
 Create `/etc/podmesh/podmesh.env` (`chmod 0600`):
 
 ```ini
-# PodMesh v2.3.0 Headless AI-First Node Configuration
+# PodMesh v2.5.3 Headless AI-First Node Configuration
 PODMESH_NODE_ID=node-a
 PODMESH_STATE_DIR=/var/lib/podmesh
 PODMESH_SOCKET=/run/podmesh/api.sock
@@ -150,7 +166,7 @@ Expected JSON output structure:
 ```json
 {
   "status": "nominal",
-  "version": "2.3.0",
+  "version": "2.5.3",
   "ledger_dir": "/var/lib/podmesh"
 }
 ```

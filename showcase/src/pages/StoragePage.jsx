@@ -22,7 +22,7 @@ export default function StoragePage() {
   const [newPool, setNewPool] = useState({
     id: 'stg-pool-01',
     name: 'Stockage Partagé MeshFS',
-    site: 'gbs-p4',
+    site: 'site-a',
     type: 'meshfs-merkle',
     path: '/meshfs/universes',
     totalGb: 500,
@@ -73,7 +73,7 @@ export default function StoragePage() {
             <HardDrive className="text-accent" size={24} /> Stockages & Registres OCI
           </h1>
           <p className="mt-1 text-xs text-fg-muted">
-            Pools Btrfs CoW, Registres Conteneurs Dédiés (CT 9211 / CT 9111) et Aperçu MeshFS (Système de fichiers distribué élastique de 1 à N nœuds).
+            Pools Btrfs CoW, Registres Conteneurs Dédiés (CT 2211 / CT 2111) et Aperçu MeshFS (Système de fichiers distribué élastique de 1 à N nœuds).
           </p>
         </div>
 

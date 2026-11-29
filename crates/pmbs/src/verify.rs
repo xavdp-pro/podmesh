@@ -60,7 +60,11 @@ pub fn verify_snapshot(datastore: &Datastore, manifest: &BackupManifest) -> Veri
         }
     }
 
-    if let Err(e) = datastore.validate_manifest(manifest) { chunks_corrupted.push(format!("manifest: {}", e)); }
+    if chunks_missing.is_empty() && chunks_corrupted.is_empty() {
+        if let Err(e) = datastore.validate_manifest(manifest) {
+            chunks_corrupted.push(format!("manifest: {}", e));
+        }
+    }
     let is_crypto_sound = chunks_missing.is_empty() && chunks_corrupted.is_empty();
     let integrity_verified = is_crypto_sound && chunks_audited > 0;
     let message = if integrity_verified {
@@ -122,6 +126,11 @@ mod tests {
             chunks_count: 1,
             verified: false,
             verified_at: None,
+            manifest_class: crate::datastore::ManifestClass::Canonical,
+            quarantine: false,
+            parent_baseline: None,
+            merge_state: None,
+            gc_root: true,
         };
 
         ds.save_snapshot(&manifest).unwrap();
@@ -138,6 +147,8 @@ mod tests {
         assert!(!missing.ok && !missing.integrity_verified && !missing.op10_sandbox_boot_proof);
         assert_eq!(missing.boot_readiness, "NOT_TESTED");
         assert_eq!(missing.chunks_missing.len(), 1);
+        assert_eq!(missing.chunks_corrupted.len(), 0);
+        assert!(missing.message.contains("1 missing, 0 corrupted, 1 audited"));
         let mut empty = manifest.clone();
         empty.files.clear();
         let empty_report = verify_snapshot(&ds, &empty);

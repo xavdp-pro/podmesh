@@ -1,7 +1,9 @@
 mod activation;
 mod boot_restore;
 mod cleanup;
+pub mod kvm;
 mod manager;
+pub mod meshvpc;
 mod network;
 mod publisher;
 mod recovery_point;
@@ -465,6 +467,30 @@ fn sqlite_only_operation(operation: &str) -> bool {
             | "recovery_point_discard"
             | "recovery_point_resume"
             | "migration_status"
+            | "vpc_plan"
+            | "vpc_declare"
+            | "vpc_undeclare"
+            | "vpc_peer_set"
+            | "vpc_l2_fdb_sync"
+            | "vpc_port_attach"
+            | "vpc_port_detach"
+            | "vpc_route_migrate"
+            | "vpc_pair_admit"
+            | "vpc_pair_revoke"
+            | "vpc_doctor"
+            | "kvm_create"
+            | "kvm_start"
+            | "kvm_status"
+            | "kvm_pause"
+            | "kvm_resume"
+            | "kvm_stop"
+            | "kvm_delete"
+            | "kvm_firmware_export"
+            | "kvm_firmware_import"
+            | "kvm_windows_unattend_seed"
+            | "kvm_ha_policy_set"
+            | "kvm_ha_status"
+            | "kvm_failover_promote"
     )
 }
 
@@ -705,6 +731,30 @@ pub fn handle(db: &Connection, request: &Value) -> Value {
             | "network_route_resume"
             | "network_reapply"
             | "network_status" => network::execute(db, request)?,
+            "vpc_plan"
+            | "vpc_declare"
+            | "vpc_undeclare"
+            | "vpc_peer_set"
+            | "vpc_l2_fdb_sync"
+            | "vpc_port_attach"
+            | "vpc_port_detach"
+            | "vpc_route_migrate"
+            | "vpc_pair_admit"
+            | "vpc_pair_revoke"
+            | "vpc_doctor" => meshvpc::execute(db, request)?,
+            "kvm_create"
+            | "kvm_start"
+            | "kvm_status"
+            | "kvm_pause"
+            | "kvm_resume"
+            | "kvm_stop"
+            | "kvm_delete"
+            | "kvm_firmware_export"
+            | "kvm_firmware_import"
+            | "kvm_windows_unattend_seed"
+            | "kvm_ha_policy_set"
+            | "kvm_ha_status"
+            | "kvm_failover_promote" => kvm::execute(db, request)?,
             "activation_require"
             | "activation_acquire"
             | "activation_renew"
@@ -734,7 +784,7 @@ pub fn handle(db: &Connection, request: &Value) -> Value {
                 "experimental_operations":["migration_preflight","migration_checkpoint","migration_status","migration_authorize_transfer",
                     "migration_complete_transfer","migration_retire_source","migration_release","migration_abandon","migration_restore_local",
                     "migration_destination_preflight","migration_restore","migration_restore_abort",
-                    "garbage_collect_plan","garbage_collect_apply","collection_retention_declare","collection_hold_declare","collection_hold_release","collection_status","network_declare","network_undeclare","network_route_publish","network_route_withdraw","network_route_resume","network_reapply","network_status","boot_restore","boot_restore_status","manager_status","manager_decision","manager_observe","manager_vote_ledger_init","manager_vote_ledger_mark_unadmitted","manager_vote_ledger_readmit","manager_decision_propose","secret_declare","secret_remove","secret_status","publisher_declare","publisher_start","publisher_stop","publisher_status","publisher_observed"],
+                    "garbage_collect_plan","garbage_collect_apply","collection_retention_declare","collection_hold_declare","collection_hold_release","collection_status","network_declare","network_undeclare","network_route_publish","network_route_withdraw","network_route_resume","network_reapply","network_status","vpc_plan","vpc_declare","vpc_undeclare","vpc_peer_set","vpc_l2_fdb_sync","vpc_port_attach","vpc_port_detach","vpc_route_migrate","vpc_pair_admit","vpc_pair_revoke","vpc_doctor","kvm_create","kvm_start","kvm_status","kvm_pause","kvm_resume","kvm_stop","kvm_delete","kvm_firmware_export","kvm_firmware_import","kvm_windows_unattend_seed","kvm_ha_policy_set","kvm_ha_status","kvm_failover_promote","boot_restore","boot_restore_status","manager_status","manager_decision","manager_observe","manager_vote_ledger_init","manager_vote_ledger_mark_unadmitted","manager_vote_ledger_readmit","manager_decision_propose","secret_declare","secret_remove","secret_status","publisher_declare","publisher_start","publisher_stop","publisher_status","publisher_observed"],
                 "experimental_contracts":{
                     "migration_preflight":"read-only compatibility report bound to universe UUID, container ID, image ID, source and destination host UUIDs, optional migration_profile flat (default) or nested (Rule 11 outer preflight only); no reservation, suspension or artifact",
                     "migration_checkpoint":"source: migration_profile flat (default) runs fresh checks, durable reservation, checkpoint with the packaged podmesh-vzcriu runtime in its own scope, archive/manifest/hashes under the state directory; migration_profile nested assesses Rule 11 outer shape, records a durable reservation and preflight.json, reconciles inner Podman metadata for the kit counter fixture when present, assesses nested VFS store binding and records nested_vfs_store_binding.json, assesses the Rule 11 destination restore chain and records rule11_destination_restore_chain.json, captures the outer universe with the packaged runtime when preflight passes (nested_outer_checkpoint_plan.json, archive/manifest with nested sidecars), then reports the remaining gap for the two-host carry/restore/complete chain; never an authorization to restore",

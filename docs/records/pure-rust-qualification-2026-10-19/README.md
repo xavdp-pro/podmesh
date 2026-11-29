@@ -2,7 +2,7 @@
 ## Full Pure Rust Host Daemons, MeshFS Distributed Storage & Proxmox VE Plugin Qualification
 
 **Date:** 2026-10-19  
-**Target Environment:** `gbs-p4` (Hypervisor), Lab Nodes (`lab-a`, `lab-b`, `lab-c`, `podmesh-node3199-proof`), Qualification Nested Proxmox VE (`infra-a0-pve` VM 9400), Resilience Authority (`infra-a-arbiter` CT 9404).  
+**Target Environment:** `site-a` (Hypervisor), Lab Nodes (`lab-a`, `lab-b`, `lab-c`, `podmesh-worker01-proof`), Qualification Nested Proxmox VE (`infra-a0-pve` VM 2400), Resilience Authority (`infra-a-arbiter` CT 2404).  
 **Outcome:** **100% PASS** — All components qualified, zero Python dependencies on host, Proxmox VE storage active.
 
 ---
@@ -32,7 +32,7 @@ On 2026-10-19, the entire host runtime of PodMesh was migrated from legacy Pytho
 - **Python-Free Host**: `dpkg -I` confirms zero `python3` dependency in package metadata.
 
 #### B. MeshFS 4MB CAS & Merkle Integrity
-- **Cluster Join**: `lab-b` (`10.10.10.157`) and `lab-c` (`10.10.10.154`) successfully joined `lab-a` (`10.10.10.156`) via `meshfs join 10.10.10.156:7443` (`nodesCount: 2`).
+- **Cluster Join**: `lab-b` (`198.51.100.157`) and `lab-c` (`198.51.100.154`) successfully joined `lab-a` (`198.51.100.156`) via `meshfs join 198.51.100.156:7443` (`nodesCount: 2`).
 - **CAS Chunking**: An 8 MiB binary test payload was split into two 4 MiB Content-Addressed Chunks (`sha256:bc5b2a...` and `sha256:430409...`).
 - **Merkle Tree Snapshot**: Created instant CoW snapshot `snap-test-01` (`merkleRoot: sha256:832818b2...`).
 - **Cryptographic Audit (`meshfs inspect`)**: 100% verified, 0 missing chunks, 0 bit-rot corruption detected.
@@ -44,7 +44,7 @@ On 2026-10-19, the entire host runtime of PodMesh was migrated from legacy Pytho
 - Confirmed that standard containers without nested Podman inside (`universe_profile = "flat"`) run natively under PodMesh.
 
 #### D. Proxmox VE Storage Plugin Qualification
-- **Target Node**: `infra-a0-pve` (VM 9400 on `gbs-p4`, Proxmox VE 9.2).
+- **Target Node**: `infra-a0-pve` (VM 2400 on `site-a`, Proxmox VE 9.2).
 - **Driver**: `/usr/share/perl5/PVE/Storage/Custom/MeshFSPlugin.pm`.
 - **Storage Configuration (`/etc/pve/storage.cfg`)**:
   ```text
@@ -70,7 +70,7 @@ On 2026-10-19, the entire host runtime of PodMesh was migrated from legacy Pytho
   - `pvesm free meshfs:2000/vm-2000-disk-1.raw` -> **PASS** (`Removed volume cleanly`).
 
 #### E. Resilience & Anti-Split-Brain Qualification
-- Verified `infra-a-arbiter` (CT 9404) running continuous health probes:
+- Verified `infra-a-arbiter` (CT 2404) running continuous health probes:
   - Over **95,270 durable events** verified in real-time.
   - Integrity chain status: `chain_valid: true`.
   - Failover guarantee: The active primary A0 is forcefully excluded and shut down before secondary A1 can acquire activation leases, preventing dual-writer split-brain conditions.

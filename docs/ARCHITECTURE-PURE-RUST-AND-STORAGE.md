@@ -82,7 +82,7 @@ PodMesh is a sovereign, lightweight container orchestration and distributed stor
 - **Alternative to**: Proxmox Backup Server (PBS).
 - **Key Features**:
   - SHA-256 CAS deduplicated datastores under `/var/lib/pmbs/`.
-  - Incremental remote synchronization between geographically separated sites (e.g. `gbs-p4` ⇄ `med-pmox`).
+  - Incremental remote synchronization between geographically separated sites (e.g. `site-a` ⇄ `site-b`).
   - Automated Op 10 Sandbox Boot Proof verification: validates that backed-up containers and VM disks can boot into a disposable namespace before signing verification proofs.
 
 ### 2.5. `PVE::Storage::Custom::MeshFSPlugin` (Proxmox VE Storage Plugin)
@@ -217,5 +217,5 @@ pvesm free meshfs:2000/vm-2000-disk-1.raw
 podmesh-ctl ha rotate my-universe --destination-node lab-b
 
 # Manually trigger return to primary on resilience lab
-pct exec 9404 -- python3 /opt/gbs-resilience-lab/automation/controller.py return-primary
+pct exec 2404 -- python3 /opt/podmesh-resilience-lab/automation/controller.py return-primary
 ```

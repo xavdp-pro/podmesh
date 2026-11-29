@@ -2,6 +2,7 @@
 
 mod restore;
 mod backup;
+mod boot_verify;
 
 use clap::Parser;
 use pmbs::cli::{Cli, Commands, DatastoreSubcommand};
@@ -52,13 +53,30 @@ async fn main() -> ExitCode {
                 }
             }
         }
+        Commands::BootVerify(args) => {
+            match boot_verify::run(&args).await {
+                Ok(report) => println!("{}", report),
+                Err(error) => {
+                    eprintln!(
+                        "{}",
+                        serde_json::json!({
+                            "ok": false,
+                            "op10SandboxBootProof": false,
+                            "bootReadiness": "FAILED",
+                            "error": error
+                        })
+                    );
+                    return ExitCode::FAILURE;
+                }
+            }
+        }
         Commands::Daemon(d) => {
             if let Err(e) = configured_token() { eprintln!("{}", e); return ExitCode::FAILURE; }
             info!(
                 port = d.port,
                 data_dir = %d.data_dir.display(),
                 socket = %d.socket.display(),
-                "Démarrage du démon PMBS Pure Rust v2.4.1"
+                "Starting PMBS Pure Rust daemon v2.5.3"
             );
 
             let _ = fs::create_dir_all(&d.data_dir);
@@ -114,7 +132,7 @@ async fn main() -> ExitCode {
         }
 
         Commands::Ping(p) => {
-            if let Some(sock) = resolve_socket(p.socket.as_deref()) {
+            if let Some(sock) = resolve_socket(p.socket.as_deref(), &p.remote) {
                 match query_control_socket(&sock, &ControlRequest::Ping).await {
                     Ok(resp) => {
                         println!("{}", resp);
@@ -145,7 +163,7 @@ async fn main() -> ExitCode {
         }
 
         Commands::Status(s) => {
-            if let Some(sock) = resolve_socket(s.socket.as_deref()) {
+            if let Some(sock) = resolve_socket(s.socket.as_deref(), &s.remote) {
                 match query_control_socket(&sock, &ControlRequest::Status).await {
                     Ok(resp) => {
                         println!("{}", resp);
@@ -213,7 +231,7 @@ async fn main() -> ExitCode {
         },
 
         Commands::Verify(v) => {
-            if let Some(sock) = resolve_socket(v.socket.as_deref()) {
+            if let Some(sock) = resolve_socket(v.socket.as_deref(), &v.remote) {
                 let req = ControlRequest::Verify {
                     datastore: Some(v.datastore.clone()),
                     snapshot_id: v.snapshot.clone(),
@@ -221,7 +239,11 @@ async fn main() -> ExitCode {
                 match query_control_socket(&sock, &req).await {
                     Ok(resp) => {
                         println!("{}", resp);
-                        return ExitCode::SUCCESS;
+                        let verified = serde_json::from_str::<serde_json::Value>(&resp)
+                            .ok()
+                            .and_then(|v| v.get("ok").and_then(|b| b.as_bool()))
+                            .unwrap_or(false);
+                        return if verified { ExitCode::SUCCESS } else { ExitCode::FAILURE };
                     }
                     Err(e) => {
                         error!("Erreur socket Unix ({}): {}", sock.display(), e);
@@ -282,9 +304,12 @@ async fn main() -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn resolve_socket(custom: Option<&Path>) -> Option<std::path::PathBuf> {
+fn resolve_socket(custom: Option<&Path>, remote: &str) -> Option<std::path::PathBuf> {
     if let Some(p) = custom {
         return Some(p.to_path_buf());
+    }
+    if remote != "http://127.0.0.1:8007" {
+        return None;
     }
     for candidate in ["/run/shaper/pmbs.sock", "/var/lib/pmbs/pmbs.sock"] {
         let p = Path::new(candidate);

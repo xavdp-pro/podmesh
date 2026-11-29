@@ -52,7 +52,7 @@ Options :
       --help              Affiche cette aide
 
 Exemple :
-  sudo $0 --storage-id meshfs-cluster --server 192.168.1.50 --port 7443 --shared 1
+  sudo $0 --storage-id meshfs-cluster --server 192.0.2.50 --port 7443 --shared 1
 EOF
     exit 0
 }

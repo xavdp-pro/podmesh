@@ -22,7 +22,7 @@ export default function ArbiterPage() {
   const [loading, setLoading] = useState(true)
   const [simulating, setSimulating] = useState(false)
   const [chaosSimulation, setChaosSimulation] = useState(null)
-  const [targetChaosNode, setTargetChaosNode] = useState('gbs-p4-node3199')
+  const [targetChaosNode, setTargetChaosNode] = useState('site-a-node01')
 
   async function loadData() {
     try {
@@ -148,8 +148,8 @@ export default function ArbiterPage() {
                 value={targetChaosNode}
                 onChange={(val) => setTargetChaosNode(val)}
                 options={[
-                  { value: 'gbs-p4-node3199', label: 'gbs-p4-node3199 (Worker Principal)' },
-                  { value: 'med-pmox-node3199', label: 'med-pmox-node3199 (Worker Miroir)' },
+                  { value: 'site-a-node01', label: 'site-a-node01 (Worker Principal)' },
+                  { value: 'site-b-node01', label: 'site-b-node01 (Worker Miroir)' },
                 ]}
               />
             </div>

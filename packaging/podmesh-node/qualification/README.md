@@ -6,7 +6,7 @@ VM campaigns, provider policy, capture/restore and cleanup. This driver performs
 only the requested application API operations and read-only private SQL oracles.
 It never runs Podman, restarts services, signals processes, reboots, edits policy,
 imports a database or removes infrastructure. Run it only on a declared disposable
-candidate. No execution belongs on NOW7.
+candidate. No execution belongs on production hosts.
 
 ## Inputs and immutable manifest
 

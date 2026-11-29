@@ -38,7 +38,7 @@ qualified with isolated MariaDB, restore proof and documented boundaries.
   the isolation goal; two instances minimum on a host that runs both.
 - **Field MED-M5 campaigns** until storage migration is lab-proven on the integrated
   branch and gates 1–3 allow installation of a new image.
-- **Automatic in-place upgrade of med-pmox guests** still on image `aa79926`.
+- **Automatic in-place upgrade of site-b guests** still on image `aa79926`.
 
 ### Branch strategy
 
@@ -205,7 +205,7 @@ until field campaign.
 Prerequisites:
 
 - Gates 1–3 on storage-migration image, not `aa79926`.
-- Written mandate for med-pmox lab guests only.
+- Written mandate for site-b lab guests only.
 - Restore drill includes MariaDB dump restore, not file copy.
 
 Steps: new image → non-voting manager set first → compare evidence → only then

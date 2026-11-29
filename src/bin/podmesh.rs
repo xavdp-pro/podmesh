@@ -9,7 +9,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut stream = UnixStream::connect(socket)?;
     stream.set_read_timeout(Some(Duration::from_secs(400)))?; // Clone commits may take up to 300 s.
     let mut request = if let Some(path) = std::env::args().nth(2) {
-        serde_json::from_str::<serde_json::Value>(&std::fs::read_to_string(path)?)?
+        let raw = if path == "-" {
+            let mut buf = String::new();
+            std::io::stdin().read_to_string(&mut buf)?;
+            buf
+        } else {
+            std::fs::read_to_string(path)?
+        };
+        serde_json::from_str::<serde_json::Value>(&raw)?
     } else {
         serde_json::json!({})
     };

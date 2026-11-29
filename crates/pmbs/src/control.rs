@@ -82,9 +82,9 @@ pub async fn start_control_socket(state: AppState, socket_path: PathBuf) -> std:
                                     serde_json::json!({
                                         "ok": true,
                                         "service": "podmesh-backup-server",
-                                        "version": "2.4.1",
+                                        "version": "2.5.3",
                                         "datastores": names,
-                                        "dedupEngine": "SHA-256 CAS 4MB (Pure Rust)",
+                                        "dedupEngine": "BLAKE3 CAS 4MB (Pure Rust)",
                                         "op10VerifierReady": false,
                                         "remoteSyncEnabled": false
                                     })
@@ -101,8 +101,9 @@ pub async fn start_control_socket(state: AppState, socket_path: PathBuf) -> std:
                                             }
                                             reports.push(verify_snapshot(ds, snap));
                                         }
+                                        let all_verified = !reports.is_empty() && reports.iter().all(|r| r.integrity_verified);
                                         serde_json::json!({
-                                            "ok": true,
+                                            "ok": all_verified,
                                             "datastore": target_name,
                                             "reports": reports
                                         })
@@ -177,7 +178,15 @@ mod tests {
 
     #[tokio::test]
     async fn test_pmbs_unix_control_socket() {
-        let tmp_dir = std::env::temp_dir().join(format!("pmbs-sock-test-{}", std::process::id()));
+        let base_tmp = {
+            let env_tmp = std::env::temp_dir();
+            if env_tmp.to_string_lossy().len() > 64 && std::path::Path::new("/dev/shm").is_dir() {
+                std::path::PathBuf::from("/dev/shm")
+            } else {
+                env_tmp
+            }
+        };
+        let tmp_dir = base_tmp.join(format!("pmbs-sock-test-{}", std::process::id()));
         let sock_path = tmp_dir.join("pmbs-control.sock");
 
         let ds = Datastore::new(&tmp_dir, "datastore-default").unwrap();

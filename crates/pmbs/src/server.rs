@@ -74,6 +74,10 @@ pub fn create_router(state: AppState) -> Router {
             get(list_snapshots_handler).post(save_snapshot_handler),
         )
         .route(
+            "/api/v1/datastores/:datastore/gc-roots",
+            get(list_gc_roots_handler),
+        )
+        .route(
             "/api/v1/datastores/:datastore/chunks/:chunk_id",
             get(get_chunk_handler),
         )
@@ -115,7 +119,7 @@ pub fn api_client() -> reqwest::Client {
     if let Ok(token) = configured_token() {
         if let Ok(mut v) = reqwest::header::HeaderValue::from_str(&format!("Bearer {}", token)) { v.set_sensitive(true); headers.insert(reqwest::header::AUTHORIZATION, v); }
     }
-    reqwest::Client::builder().default_headers(headers).redirect(reqwest::redirect::Policy::none()).build().expect("HTTP client construction")
+    reqwest::Client::builder().default_headers(headers).redirect(reqwest::redirect::Policy::none()).no_proxy().build().expect("HTTP client construction")
 }
 
 // Handlers
@@ -126,7 +130,7 @@ async fn status_handler(State(state): State<AppState>) -> impl IntoResponse {
     Json(StatusResponse {
         ok: true,
         service: "podmesh-backup-server".to_string(),
-        version: "2.4.1".to_string(),
+        version: "2.5.3".to_string(),
         datastores: names,
         dedup_engine: "BLAKE3 CAS 4MB (Pure Rust)".to_string(),
         op10_verifier_ready: false,
@@ -199,6 +203,31 @@ async fn list_snapshots_handler(
     Json(serde_json::json!({ "ok": true, "snapshots": snaps })).into_response()
 }
 
+async fn list_gc_roots_handler(
+    State(state): State<AppState>,
+    AxPath(datastore): AxPath<String>,
+) -> Response {
+    let stores = state.datastores.read().await;
+    let ds = match stores.get(&datastore) {
+        Some(d) => d,
+        None => {
+            return (
+                StatusCode::NOT_FOUND,
+                Json(serde_json::json!({ "ok": false, "error": "Datastore not found" })),
+            )
+                .into_response()
+        }
+    };
+    let roots = ds.active_gc_roots();
+    Json(serde_json::json!({
+        "ok": true,
+        "datastore": datastore,
+        "gcRoot": true,
+        "chunkIds": roots,
+    }))
+    .into_response()
+}
+
 async fn save_snapshot_handler(
     State(state): State<AppState>,
     AxPath(datastore): AxPath<String>,
@@ -266,7 +295,11 @@ async fn get_chunk_handler(
         )
             .into_response(),
         Err(e) => (
-            StatusCode::NOT_FOUND,
+            match e.kind() {
+                std::io::ErrorKind::NotFound => StatusCode::NOT_FOUND,
+                std::io::ErrorKind::InvalidData => StatusCode::UNPROCESSABLE_ENTITY,
+                _ => StatusCode::INTERNAL_SERVER_ERROR,
+            },
             Json(serde_json::json!({ "ok": false, "error": e.to_string() })),
         )
             .into_response(),
@@ -334,12 +367,22 @@ async fn verify_datastore_handler(
         reports.push(report);
     }
 
-    Json(serde_json::json!({
-        "ok": true,
-        "datastore": datastore,
-        "reports": reports
-    }))
-    .into_response()
+    let all_verified = !reports.is_empty() && reports.iter().all(|r| r.integrity_verified);
+    let status = if all_verified {
+        StatusCode::OK
+    } else {
+        StatusCode::UNPROCESSABLE_ENTITY
+    };
+
+    (
+        status,
+        Json(serde_json::json!({
+            "ok": all_verified,
+            "datastore": datastore,
+            "reports": reports
+        })),
+    )
+        .into_response()
 }
 
 async fn sync_datastore_handler(

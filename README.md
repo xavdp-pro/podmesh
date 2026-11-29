@@ -1,25 +1,25 @@
-# PodMesh (v2.4.1) — Sovereign Infrastructure, Distributed Storage & Backup Suite
+# PodMesh (v2.5.3) — Sovereign Infrastructure, Distributed Storage & Backup Suite
 
 [**🤖 AI-First Install & Config**](AI_INSTALL_AND_CONFIG.md) · [Human–AI tandem, composition and state ownership](docs/ECOSYSTEM-AND-COMPONENT-OWNERSHIP.md) · [Intent](INTENT.md) · [Law](LAW.md) · [Lineage](LINEAGE.md) · [Modules](MODULES.md) · [Agents](AGENTS.md)
 
-> **v2.4.0 Universal Multi-Storage Architecture • Multi-Plateformes (Proxmox VE + TrueNAS + Synology + Windows + Podman) • 100% AI-First Headless • Pure Rust • Réception atomique des chunks • FastCDC / BLAKE3 • WireGuard Dual-Hub sans SPOF**  
-> Sovereign Podman orchestrator for human-agent tandems, transitioning from the experimental v2.4.1 demonstrator into production-grade universal multi-platform storage and orchestration (Proxmox VE, TrueNAS CORE/SCALE, Synology DSM, Windows Server / Hyper-V, and Linux Podman). Composes seamlessly with the standalone `podmesh-*` ecosystem: high-performance distributed & P2P storage (**`podmesh-meshfs`**), deduplicated backup server (**`podmesh-pmbs`**), native Proxmox VE plugin (**`podmesh-pve-plugin`**), and unified installer (**`podmesh-installer`**). All installation and configuration are 100% AI-First via CLI, Unix Domain Sockets, and JSON contracts (see **[`AI_INSTALL_AND_CONFIG.md`](AI_INSTALL_AND_CONFIG.md)**); web interfaces (`podmesh-cockpit`, `podmesh-docs`) are strictly optional/deferred layers.
+> **v2.5.3 Universal Multi-Storage Architecture • Multi-Plateformes (Proxmox VE + TrueNAS + Synology + Windows + Podman) • 100% AI-First Headless • Pure Rust • Réception atomique des chunks • FastCDC / BLAKE3 • WireGuard Dual-Hub sans SPOF**  
+> Sovereign Podman orchestrator for human-agent tandems, transitioning from the experimental v2.5.3 demonstrator into production-grade universal multi-platform storage and orchestration (Proxmox VE, TrueNAS CORE/SCALE, Synology DSM, Windows Server / Hyper-V, and Linux Podman). Composes seamlessly with the standalone `podmesh-*` ecosystem: high-performance distributed & P2P storage (**`podmesh-meshfs`**), deduplicated backup server (**`podmesh-pmbs`**), native Proxmox VE plugin (**`podmesh-pve-plugin`**), and unified installer (**`podmesh-installer`**). All installation and configuration are 100% AI-First via CLI, Unix Domain Sockets, and JSON contracts (see **[`AI_INSTALL_AND_CONFIG.md`](AI_INSTALL_AND_CONFIG.md)**); web interfaces (`podmesh-cockpit`, `podmesh-docs`) are strictly optional/deferred layers.
 
 ---
 
-## 🧩 SHAPER PHOENIX Modular Ecosystem (v2.4.1)
+## 🧩 SHAPER Modular Ecosystem (v2.5.3)
 
-In **v2.4.0**, `podmesh` acts as the sovereign orchestrator at the center of 7 modular public repositories and 7 private `-lab` companion workshops (see [`MODULES.md`](MODULES.md) and [`LINEAGE.md`](LINEAGE.md)):
+In **v2.5.3**, `podmesh` acts as the sovereign orchestrator at the center of 7 modular public repositories and 7 private `-lab` companion workshops (see [`MODULES.md`](MODULES.md) and [`LINEAGE.md`](LINEAGE.md)):
 
 | Module | Public Product Repository | Private Lab Companion | Version | Description |
 | :--- | :--- | :--- | :---: | :--- |
-| **PodMesh Core** | [`xavdp-pro/podmesh`](https://github.com/xavdp-pro/podmesh) | [`xavdp-pro/podmesh-lab`](https://github.com/xavdp-pro/podmesh-lab) | `v2.4.1` | Sovereign Podman orchestrator, MariaDB functional units (`podmesh-node`, `podmesh-manager`), Ed25519 epoch fencing, and `podmesh-ctl` CLI. |
-| **MeshFS** | [`xavdp-pro/podmesh-meshfs`](https://github.com/xavdp-pro/podmesh-meshfs) | [`xavdp-pro/podmesh-meshfs-lab`](https://github.com/xavdp-pro/podmesh-meshfs-lab) | `v2.4.1` | Universal multi-storage CAS engine: atomic chunk ingestion, FastCDC / BLAKE3, FUSE mount, WireGuard Dual-Hub P2P replication. |
-| **PMBS** | [`xavdp-pro/podmesh-pmbs`](https://github.com/xavdp-pro/podmesh-pmbs) | [`xavdp-pro/podmesh-pmbs-lab`](https://github.com/xavdp-pro/podmesh-pmbs-lab) | `v2.4.1` | PodMesh Backup Server (`pmbs`) in Pure Rust: FastCDC / BLAKE3 deduplication, immutable snapshots, and Op 10 boot proofs. |
-| **PVE Plugin** | [`xavdp-pro/podmesh-pve-plugin`](https://github.com/xavdp-pro/podmesh-pve-plugin) | [`xavdp-pro/podmesh-pve-plugin-lab`](https://github.com/xavdp-pro/podmesh-pve-plugin-lab) | `v2.4.1` | Native Proxmox VE Perl storage plugin (`PVE::Storage::Custom::MeshFSPlugin`) for QEMU/KVM, LXC, and VZDump. |
-| **Cockpit UI** | [`xavdp-pro/podmesh-cockpit`](https://github.com/xavdp-pro/podmesh-cockpit) | [`xavdp-pro/podmesh-cockpit-lab`](https://github.com/xavdp-pro/podmesh-cockpit-lab) | `v2.4.1` | Interactive 2D/3D Fractal Cathedral & Sovereign Cockpit Web UI with Dual-Hub failover monitoring. |
-| **Docs & Showcase** | [`xavdp-pro/podmesh-docs`](https://github.com/xavdp-pro/podmesh-docs) | [`xavdp-pro/podmesh-docs-lab`](https://github.com/xavdp-pro/podmesh-docs-lab) | `v2.4.1` | Multi-language documentation portal and universal multi-platform architecture showcase. |
-| **Installer & APT** | [`xavdp-pro/podmesh-installer`](https://github.com/xavdp-pro/podmesh-installer) | [`xavdp-pro/podmesh-installer-lab`](https://github.com/xavdp-pro/podmesh-installer-lab) | `v2.4.1` | Unified bare-metal and cross-platform installation daemon, offline closures, and APT repository tooling. |
+| **PodMesh Core** | [`xavdp-pro/podmesh`](https://github.com/xavdp-pro/podmesh) | [`xavdp-pro/podmesh-lab`](https://github.com/xavdp-pro/podmesh-lab) | `v2.5.3` | Sovereign Podman orchestrator, MariaDB functional units (`podmesh-node`, `podmesh-manager`), Ed25519 epoch fencing, and `podmesh-ctl` CLI. |
+| **MeshFS** | [`xavdp-pro/podmesh-meshfs`](https://github.com/xavdp-pro/podmesh-meshfs) | [`xavdp-pro/podmesh-meshfs-lab`](https://github.com/xavdp-pro/podmesh-meshfs-lab) | `v2.5.3` | Universal multi-storage CAS engine: atomic chunk ingestion, FastCDC / BLAKE3, FUSE mount, WireGuard Dual-Hub P2P replication. |
+| **PMBS** | [`xavdp-pro/podmesh-pmbs`](https://github.com/xavdp-pro/podmesh-pmbs) | [`xavdp-pro/podmesh-pmbs-lab`](https://github.com/xavdp-pro/podmesh-pmbs-lab) | `v2.5.3` | PodMesh Backup Server (`pmbs`) in Pure Rust: FastCDC / BLAKE3 deduplication, immutable snapshots, and Op 10 boot proofs. |
+| **PVE Plugin** | [`xavdp-pro/podmesh-pve-plugin`](https://github.com/xavdp-pro/podmesh-pve-plugin) | [`xavdp-pro/podmesh-pve-plugin-lab`](https://github.com/xavdp-pro/podmesh-pve-plugin-lab) | `v2.5.3` | Native Proxmox VE Perl storage plugin (`PVE::Storage::Custom::MeshFSPlugin`) for QEMU/KVM, LXC, and VZDump. |
+| **Cockpit UI** | [`xavdp-pro/podmesh-cockpit`](https://github.com/xavdp-pro/podmesh-cockpit) | [`xavdp-pro/podmesh-cockpit-lab`](https://github.com/xavdp-pro/podmesh-cockpit-lab) | `v2.5.3` | Interactive 2D/3D Fractal Cathedral & Sovereign Cockpit Web UI with Dual-Hub failover monitoring. |
+| **Docs & Showcase** | [`xavdp-pro/podmesh-docs`](https://github.com/xavdp-pro/podmesh-docs) | [`xavdp-pro/podmesh-docs-lab`](https://github.com/xavdp-pro/podmesh-docs-lab) | `v2.5.3` | Multi-language documentation portal and universal multi-platform architecture showcase. |
+| **Installer & APT** | [`xavdp-pro/podmesh-installer`](https://github.com/xavdp-pro/podmesh-installer) | [`xavdp-pro/podmesh-installer-lab`](https://github.com/xavdp-pro/podmesh-installer-lab) | `v2.5.3` | Unified bare-metal and cross-platform installation daemon, offline closures, and APT repository tooling. |
 
 ---
 
@@ -101,10 +101,10 @@ make prod
 **Artefacts générés dans `dist/` :**
 | Paquet Debian | Rôle & Description | Taille |
 |---|---|---|
-| `podmesh-meshfs_2.4.0_amd64.deb` | Moteur MeshFS Pure Rust + Plugin Proxmox VE + Service systemd | ~1.7 MB |
-| `podmesh-backup-server_2.4.0_amd64.deb` | Serveur de sauvegarde PMBS Pure Rust + Service systemd | ~1.6 MB |
-| `podmesh-cli_2.4.0_amd64.deb` | CLI unifié `podmesh-ctl` autonome (HA, failover, replication) | ~600 KB |
-| `podmesh_2.4.0_amd64.deb` | Moteur PodMesh Node complet (`podmesh`, `podmeshd`, `podmesh-ctl`) | ~2.4 MB |
+| `podmesh-meshfs_2.5.3_amd64.deb` | Moteur MeshFS Pure Rust + Plugin Proxmox VE + Service systemd | ~1.7 MB |
+| `podmesh-backup-server_2.5.3_amd64.deb` | Serveur de sauvegarde PMBS Pure Rust + Service systemd | ~1.6 MB |
+| `podmesh-cli_2.5.3_amd64.deb` | CLI unifié `podmesh-ctl` autonome (HA, failover, replication) | ~600 KB |
+| `podmesh_2.5.3_amd64.deb` | Moteur PodMesh Node complet (`podmesh`, `podmeshd`, `podmesh-ctl`) | ~2.4 MB |
 
 ---
 
@@ -157,13 +157,13 @@ Sur un serveur Debian 12/13 ou Proxmox VE :
 
 ```bash
 # 1. Installation de MeshFS (Stockage Distribué & Plugin PVE automatique)
-sudo dpkg -i dist/podmesh-meshfs_2.4.0_amd64.deb
+sudo dpkg -i dist/podmesh-meshfs_2.5.3_amd64.deb
 
 # 2. Installation de PMBS (Backup Server dédupliqué)
-sudo dpkg -i dist/podmesh-backup-server_2.4.0_amd64.deb
+sudo dpkg -i dist/podmesh-backup-server_2.5.3_amd64.deb
 
 # 3. Installation de PodMesh Engine & CLI
-sudo dpkg -i dist/podmesh_2.4.0_amd64.deb
+sudo dpkg -i dist/podmesh_2.5.3_amd64.deb
 
 # 4. Vérification de l'état des services systemd
 sudo systemctl status meshfs.service
@@ -189,13 +189,13 @@ Le binaire `podmesh-ctl` (100% Rust) remplace les anciens scripts Python et shel
 podmesh-ctl ha declare my-universe --authority authority-quorum-1 --lease 30
 
 # Rotation d'époque et génération de preuve Ed25519 de reprise
-podmesh-ctl ha rotate my-universe --host gbs-p4
+podmesh-ctl ha rotate my-universe --host site-a
 
 # Configuration de la réplication inter-nœuds
-podmesh-ctl replicate configure my-universe --active gbs-p4 --standbys med-pmox --interval 300
+podmesh-ctl replicate configure my-universe --active site-a --standbys site-b --interval 300
 
 # Déplacement à chaud d'un univers
-podmesh-ctl move my-universe gbs-p4 med-pmox
+podmesh-ctl move my-universe site-a site-b
 
 # Statut du manager de cluster
 podmesh-ctl admin status
@@ -206,7 +206,7 @@ podmesh-ctl admin status
 ## 📖 Documentation & Specifications (English / AI & Humans)
 
 - **[Architecture & Machine-Readable Spec](docs/ARCHITECTURE-PURE-RUST-AND-STORAGE.md)**: Exhaustive architectural breakdown for AI agents and human operators detailing component roles, fail-closed mandate contracts, IPC protocols, and Proxmox storage hooks.
-- **[Laboratory Qualification Record (2026-10-19)](https://github.com/xavdp-pro/podmesh-lab/tree/main/records/pure-rust-qualification-2026-10-19)**: Complete test matrix evidence on hypervisor `gbs-p4`, lab nodes, and nested Proxmox VE.
+- **[Laboratory Qualification Record (2026-10-19)](https://github.com/xavdp-pro/podmesh-lab/tree/main/records/pure-rust-qualification-2026-10-19)**: Complete test matrix evidence on hypervisor `site-a`, lab nodes, and nested Proxmox VE.
 
 ---
 

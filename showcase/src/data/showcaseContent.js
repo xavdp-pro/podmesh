@@ -994,7 +994,7 @@ export const cliSnippets = {
     },
     {
       title: 'Joindre un nœud au cluster MeshFS (avec ou sans PodMesh)',
-      cmd: 'meshfs cluster join --peer=192.168.10.10:9870 --token=mfs_tok_84f9a2e',
+      cmd: 'meshfs cluster join --peer=192.0.2.10:9870 --token=mfs_tok_84f9a2e',
       desc: 'Synchronise immédiatement l’arbre de Merkle et active la réplication élastique.',
     },
     {

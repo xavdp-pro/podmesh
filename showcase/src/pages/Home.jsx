@@ -29,12 +29,12 @@ export default function Home() {
   const [selectedSite, setSelectedSite] = useState('all')
   const [deployModalOpen, setDeployModalOpen] = useState(false)
   const [migrateModalRow, setMigrateModalRow] = useState(null)
-  const [targetMigrateNode, setTargetMigrateNode] = useState('med-pmox-node3199')
+  const [targetMigrateNode, setTargetMigrateNode] = useState('site-b-node01')
   const [deploying, setDeploying] = useState(false)
   const [newUniverse, setNewUniverse] = useState({
     name: '',
     image: 'docker.io/library/alpine:3.22',
-    nodeId: 'gbs-p4-node3199',
+    nodeId: 'site-a-node01',
     cpuCores: 1,
     memoryMb: 512,
     env: 'demo',
@@ -64,7 +64,7 @@ export default function Home() {
       await api.podmesh.deployUniverse(newUniverse)
       showToast({ title: 'Univers déployé', description: `Univers ${newUniverse.name || 'créé'} sur ${newUniverse.nodeId}`, variant: 'success' })
       setDeployModalOpen(false)
-      setNewUniverse({ name: '', image: 'docker.io/library/alpine:3.22', nodeId: 'gbs-p4-node3199', cpuCores: 1, memoryMb: 512, env: 'demo' })
+      setNewUniverse({ name: '', image: 'docker.io/library/alpine:3.22', nodeId: 'site-a-node01', cpuCores: 1, memoryMb: 512, env: 'demo' })
       loadData()
     } catch (err) {
       showToast({ title: 'Échec de déploiement', description: err.message, variant: 'danger' })
@@ -97,7 +97,7 @@ export default function Home() {
 
   async function handleBackup(universeId) {
     try {
-      await api.podmesh.createBackup({ universeId, site: 'gbs-p4', immutable: true })
+      await api.podmesh.createBackup({ universeId, site: 'site-a', immutable: true })
       showToast({ title: 'PMBS Backup Créé', description: `Preuve Op 10 Boot-Restore validée en sandbox!`, variant: 'success' })
       loadData()
     } catch (err) {
@@ -138,7 +138,7 @@ export default function Home() {
             </span>
           </div>
           <p className="mt-1 text-xs text-fg-muted sm:text-sm">
-            Fédération HA gbs-p4 & med-pmox • Quorum Ed25519 (Époque {dc.epoch}) • Manager Actif : <span className="font-mono text-fg">{dc.activeManagerHost}</span>
+            Fédération HA site-a & site-b • Quorum Ed25519 (Époque {dc.epoch}) • Manager Actif : <span className="font-mono text-fg">{dc.activeManagerHost}</span>
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

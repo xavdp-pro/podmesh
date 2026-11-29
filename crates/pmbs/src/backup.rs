@@ -2,7 +2,7 @@
 //! Never stops writers, exports source paths/attributes, or promises a live snapshot.
 //! Deadline checks are cooperative: a stalled kernel filesystem call is not preempted.
 use pmbs::cli::BackupArgs;
-use pmbs::datastore::{validate_name, validate_file_path};
+use pmbs::datastore::{is_excluded_derived_cache_target, validate_name, validate_file_path};
 use pmbs::server::configured_token;
 use pmbs::{BackupFile, BackupManifest, ChunkRef, CHUNK_SIZE};
 use serde::Deserialize;
@@ -61,7 +61,16 @@ impl Budget {
     fn check(&self) -> Result<(),String> { if Instant::now()>=self.end { Err(err("capture deadline exceeded")) } else { Ok(()) } }
     fn timeout(&self) -> Result<Duration,String> { self.check()?; Ok(self.end.saturating_duration_since(Instant::now()).min(Duration::from_secs(30))) }
 }
-fn scan(dir:&File,prefix:&str,depth:usize,b:&mut Budget,out:&mut Vec<Entry>) -> Result<(),String> {
+fn is_forensic_capture(a: &BackupArgs) -> bool {
+    a.forensic_quarantine
+        || a.source
+            .file_name()
+            .and_then(|n| n.to_str())
+            .map(|s| s.ends_with("__quarantine"))
+            .unwrap_or(false)
+        || a.backup_type.ends_with("__quarantine")
+}
+fn scan(dir:&File,prefix:&str,depth:usize,forensic:bool,b:&mut Budget,out:&mut Vec<Entry>) -> Result<(),String> {
     b.check()?; if depth>64 { return Err(err("input directory depth limit exceeded")); }
     // openat(".") gives a NEW description; dup only hands that new offset to fdopendir.
     let iterable=dir_handle(dir)?;
@@ -77,23 +86,33 @@ fn scan(dir:&File,prefix:&str,depth:usize,b:&mut Budget,out:&mut Vec<Entry>) -> 
         if de.is_null() { if unsafe { *libc::__errno_location() }!=0 { return Err(err("input enumeration failed")); } break; }
         let name=unsafe { CStr::from_ptr((*de).d_name.as_ptr()) }.to_str().map_err(|_|err("input filenames must be UTF8"))?;
         if name=="." || name==".." { continue; }
+        // Canonical backups automatically exclude volumes/branches ending in __quarantine.
+        if !forensic && name.ends_with("__quarantine") { continue; }
         let path=if prefix.is_empty() { name.to_owned() } else { format!("{prefix}/{name}") };
+        // Law 28 Tier 2 / Derived Cache Exclusion: never include nosav/cache or @space_*_ged_qdrant subtrees.
+        if is_excluded_derived_cache_target(&path) { continue; }
         validate_file_path(&path).map_err(|_|err("invalid relative input filename"))?;
         b.entries+=1;b.paths=b.paths.checked_add(path.len()).ok_or_else(||err("input path budget exceeded"))?;
         if b.entries>b.max_files*2+1024 || b.paths>4*1024*1024 { return Err(err("input entry/path budget exceeded")); }
         let anchored=path_at(dir,OsStr::new(name))?;let m=anchored.metadata().map_err(|_|err("input metadata unavailable"))?;
         if !m.is_dir() && !m.is_file() { return Err(err("nonregular input refused (including symlinks/special files)")); }
+        if m.is_dir() && name=="nosav" && path_at(&anchored,OsStr::new("cache")).is_ok() {
+            // Skip empty `nosav` wrapper directory when its `nosav/cache` child is excluded under Law 28.
+            let sub=dir_handle(&anchored)?;
+            scan(&sub,&path,depth+1,forensic,b,out)?;
+            continue;
+        }
         if m.is_file() {
             b.files+=1;b.bytes=b.bytes.checked_add(m.len()).ok_or_else(||err("input size overflow"))?;
             if b.files>b.max_files || m.len()>b.max_file || b.bytes>b.max_bytes { return Err(err("input exceeds declared file/byte limits")); }
         }
         out.push(Entry { path:path.clone(),stamp:Stamp::of(&m),directory:m.is_dir() });
-        if m.is_dir() { scan(&dir_handle(&anchored)?,&path,depth+1,b,out)?; }
+        if m.is_dir() { scan(&dir_handle(&anchored)?,&path,depth+1,forensic,b,out)?; }
     }
     Ok(())
 }
 fn inventory(root:&File,a:&BackupArgs,end:Instant) -> Result<Vec<Entry>,String> {
-    let mut b=Budget::new(a)?;b.end=end;let mut entries=Vec::new();scan(root,"",0,&mut b,&mut entries)?;
+    let mut b=Budget::new(a)?;b.end=end;let mut entries=Vec::new();scan(root,"",0,is_forensic_capture(a),&mut b,&mut entries)?;
     entries.sort_by(|a,b|a.path.cmp(&b.path));Ok(entries)
 }
 fn open_input(root:&File,e:&Entry) -> Result<File,String> {
@@ -129,6 +148,9 @@ pub async fn run(a:&BackupArgs) -> Result<Value,String> {
     let token=configured_token()?;capture(a,&client(&token)?).await
 }
 async fn capture(a:&BackupArgs,c:&reqwest::Client) -> Result<Value,String> {
+    if is_excluded_derived_cache_target(&a.source.to_string_lossy()) {
+        return Err(err("Law 28 violation: derived cache mount (nosav/cache or @space_*_ged_qdrant) is strictly excluded_from_backup"));
+    }
     for n in [&a.snapshot,&a.backup_type,&a.datastore] { validate_name(n).map_err(|_|err("invalid snapshot/datastore component"))?; }
     let b=Budget::new(a)?;let base=endpoint(&a.remote)?;let root=open_root(&a.source)?;let root_stamp=Stamp::of(&root.metadata().map_err(|_|err("source metadata unavailable"))?);
     let entries=inventory(&root,a,b.end)?;
@@ -136,7 +158,22 @@ async fn capture(a:&BackupArgs,c:&reqwest::Client) -> Result<Value,String> {
     let r=c.get(base.join(&(ds.clone()+"snapshots")).map_err(|_|err("invalid request path"))?).timeout(b.timeout()?).send().await.map_err(|_|err("PMBS listing request failed"))?;
     let listing:Listing=serde_json::from_slice(&response(r,LIST_LIMIT).await?).map_err(|_|err("invalid PMBS listing"))?;
     if !listing.ok || listing.snapshots.iter().any(|s|s.id==a.snapshot && s.backup_type==a.backup_type) { return Err(err("snapshot identity already exists or listing failed")); }
-    let mut manifest=BackupManifest { id:a.snapshot.clone(),backup_type:a.backup_type.clone(),backup_time:chrono::Utc::now().to_rfc3339(),files:HashMap::new(),total_logical_bytes:0,chunks_count:0,verified:false,verified_at:None };
+    let forensic = is_forensic_capture(a);
+    let (manifest_class, quarantine, parent_baseline, merge_state) = if forensic {
+        let baseline = a
+            .parent_baseline
+            .clone()
+            .unwrap_or_else(|| format!("snap_worm_pre_alert_{}", a.snapshot));
+        (
+            pmbs::ManifestClass::Forensic,
+            true,
+            Some(baseline),
+            Some(pmbs::MergeState::Pending),
+        )
+    } else {
+        (pmbs::ManifestClass::Canonical, false, None, None)
+    };
+    let mut manifest=BackupManifest { id:a.snapshot.clone(),backup_type:a.backup_type.clone(),backup_time:chrono::Utc::now().to_rfc3339(),files:HashMap::new(),total_logical_bytes:0,chunks_count:0,verified:false,verified_at:None,manifest_class,quarantine,parent_baseline,merge_state,gc_root:true };
     let mut metadata_budget=512usize;
     for e in entries.iter().filter(|e|!e.directory) {
         b.check()?;let mut input=open_input(&root,e)?;let mut offset=0u64;let mut hash=blake3::Hasher::new();let mut chunks=Vec::new();
@@ -183,7 +220,7 @@ mod tests {
     impl Drop for Temp { fn drop(&mut self) { let _=fs::remove_dir_all(&self.0); } }
     const TOKEN:&str="backup-test-only-012345678901234567890";
     fn args(t:&Temp,remote:String)->BackupArgs {
-        BackupArgs {source:t.0.join("input"),quiesced_input:true,snapshot:"backup".into(),backup_type:"regular".into(),datastore:"store".into(),remote,max_bytes:8*CHUNK_SIZE as u64,max_files:16,max_file_bytes:8*CHUNK_SIZE as u64,max_seconds:30}
+        BackupArgs {source:t.0.join("input"),quiesced_input:true,snapshot:"backup".into(),backup_type:"regular".into(),datastore:"store".into(),remote,max_bytes:8*CHUNK_SIZE as u64,max_files:16,max_file_bytes:8*CHUNK_SIZE as u64,max_seconds:30,forensic_quarantine:false,parent_baseline:None}
     }
     #[test]
     fn cli_requires_quiescence_and_explicit_limits() {
@@ -263,10 +300,31 @@ mod tests {
             assert_eq!(outcomes.iter().filter(|r|matches!(r,Err(std::io::ErrorKind::AlreadyExists))).count(),1);
             let mut missing=original.clone();missing.id="missing".into();missing.files.get_mut("multi").unwrap().chunks[0].id=format!("blake3:{}","0".repeat(64));
             assert_eq!(c.post(&url).header("If-None-Match","*").json(&missing).send().await.unwrap().status(),StatusCode::BAD_REQUEST);
-            let restore=pmbs::cli::RestoreArgs {destination:t.0.join("restored"),datastore:"store".into(),snapshot:a.snapshot.clone(),backup_type:a.backup_type.clone(),remote:a.remote.clone(),max_bytes:a.max_bytes};
+            let restore=pmbs::cli::RestoreArgs {destination:t.0.join("restored"),datastore:"store".into(),snapshot:a.snapshot.clone(),backup_type:a.backup_type.clone(),remote:a.remote.clone(),max_bytes:a.max_bytes,allow_forensic_restore:false};
             crate::restore::run(&restore).await.unwrap();assert_eq!(fs::read(restore.destination.join("multi")).unwrap(),bytes);assert_eq!(fs::metadata(restore.destination.join("empty")).unwrap().len(),0);
             task.abort();
         });
+    }
+    #[test]
+    fn canonical_backup_excludes_quarantine_subvolumes_and_forensic_tags_manifest() {
+        let t = Temp::new();
+        let mut a = args(&t, "http://127.0.0.1:1".into());
+        fs::create_dir(&a.source).unwrap();
+        fs::write(a.source.join("clean.txt"), b"canonical").unwrap();
+        let qdir = a.source.join("vol_user__quarantine");
+        fs::create_dir(&qdir).unwrap();
+        fs::write(qdir.join("ransom.enc"), b"encrypted").unwrap();
+
+        let root = open_root(&a.source).unwrap();
+        let end = Budget::new(&a).unwrap().end;
+        let canonical_entries = inventory(&root, &a, end).unwrap();
+        assert_eq!(canonical_entries.len(), 1);
+        assert_eq!(canonical_entries[0].path, "clean.txt");
+
+        a.forensic_quarantine = true;
+        a.parent_baseline = Some("snap_worm_pre_alert_99".into());
+        let forensic_entries = inventory(&root, &a, end).unwrap();
+        assert!(forensic_entries.iter().any(|e| e.path == "vol_user__quarantine/ransom.enc"));
     }
     #[derive(Clone)]
     struct Fault {mode:usize,input:std::path::PathBuf,published:Arc<AtomicUsize>}

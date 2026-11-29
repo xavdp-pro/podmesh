@@ -70,6 +70,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(report) => eprintln!("PodMesh network reconciliation at startup: {report}"),
             Err(e) => eprintln!("PodMesh network reconciliation at startup FAILED: {e}; network mutations will refuse until it succeeds"),
         }
+        match podmesh::meshvpc::reconcile_at_startup(db) {
+            Ok(report) => eprintln!("PodMesh MeshVPC reconciliation at startup: {report}"),
+            Err(e) => eprintln!("PodMesh MeshVPC reconciliation at startup FAILED: {e}"),
+        }
     } else {
         eprintln!(
             "PodMesh durable lifecycle startup: publisher/network journal preconditions checked; \
@@ -86,7 +90,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     listener.set_nonblocking(true)?;
     std::fs::set_permissions(&socket, std::fs::Permissions::from_mode(0o600))?;
     eprintln!("PodMesh local API ready: {}", socket.display());
+    let mut last_ha_tick = std::time::Instant::now();
     while !STOP_REQUESTED.load(Ordering::Relaxed) {
+        if last_ha_tick.elapsed() >= Duration::from_millis(1500) {
+            last_ha_tick = std::time::Instant::now();
+            if let Some(db) = store.connection() {
+                if let Err(e) = podmesh::kvm::ha_reconcile_tick(db) {
+                    eprintln!("PodMesh KVM HA reconcile warning: {e}");
+                }
+            }
+        }
         let mut stream = match listener.accept() {
             Ok((stream, _)) => stream,
             Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
@@ -122,7 +135,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         };
                     }
                     bytes.push(byte[0]);
-                    if bytes.len() > 4096 {
+                    if bytes.len() > 65536 {
                         break serde_json::json!({"ok":false,"error":"Request too large"});
                     }
                 }

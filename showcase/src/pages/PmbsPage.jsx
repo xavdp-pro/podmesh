@@ -29,7 +29,7 @@ export default function PmbsPage() {
   const [newServer, setNewServer] = useState({
     id: 'pmbs-external-01',
     name: 'PMBS Baremetal Sauvegarde Dédié',
-    ip: '10.10.10.252',
+    ip: '198.51.100.252',
     site: 'external',
     hasPodmeshRuntime: false,
     totalGb: 500,

@@ -26,7 +26,7 @@ export default function FractalsPage() {
     governorId: 'gov-saas-demo',
     account: '',
     klass: 'boutique_woocommerce',
-    machine: 'gbs-p4-node3199',
+    machine: 'site-a-node01',
     env: 'demo',
     client_slug: '',
     shop_domain: '',
@@ -75,7 +75,7 @@ export default function FractalsPage() {
   async function handleRunSpecializerCycle() {
     setRunningCycle(true)
     try {
-      const res = await api.podmesh.runSpecializerCycle({ host: 'gbs-p4-node3199' })
+      const res = await api.podmesh.runSpecializerCycle({ host: 'site-a-node01' })
       setCycleResult(res)
       showToast({ title: 'Cycle Maker Exécuté', description: `${res.results?.length || 0} univers réconciliés et spécialisés!`, variant: 'success' })
       loadData()
@@ -308,8 +308,8 @@ export default function FractalsPage() {
                     value={newDesire.machine}
                     onChange={(val) => setNewDesire({ ...newDesire, machine: val })}
                     options={[
-                      { value: 'gbs-p4-node3199', label: 'gbs-p4-node3199' },
-                      { value: 'med-pmox-node3199', label: 'med-pmox-node3199' },
+                      { value: 'site-a-node01', label: 'site-a-node01' },
+                      { value: 'site-b-node01', label: 'site-b-node01' },
                     ]}
                   />
                 </div>

@@ -1,5 +1,5 @@
 //! PMBS Remote Sync Engine
-//! Handles inter-site differential chunk replication (e.g. gbs-p4 <-> med-pmox).
+//! Handles inter-site differential chunk replication (e.g. site-a <-> site-b).
 //! Downloads only non-existent CAS chunks, minimizing inter-site WAN bandwidth.
 
 use crate::datastore::{BackupManifest, Datastore};

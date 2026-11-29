@@ -2,6 +2,7 @@
 # Manager experiments retain their independent lockfiles and build profiles.
 exclude = ["experiments/manager-resident", "experiments/manager-ha", "experiments/manager-network"]
 members = [
+    "crates/membrane-init",
     "crates/meshfs",
     "crates/pmbs",
     "crates/podmesh-cli",
@@ -9,7 +10,7 @@ members = [
 
 [package]
 name = "podmesh"
-version = "2.4.1"
+version = "2.5.3"
 edition = "2021"
 license = "Apache-2.0"
 description = "Local Podman operations for human-agent tandems"
@@ -38,6 +39,14 @@ serde_json = "1"
 [[bin]]
 name = "podmesh-storage-migrate"
 path = "src/bin/podmesh-storage-migrate.rs"
+
+[[bin]]
+name = "shaper-thinboxd"
+path = "src/bin/shaper-thinboxd.rs"
+
+[[bin]]
+name = "shaper-win11-seed"
+path = "src/bin/shaper-win11-seed.rs"
 
 [profile.release]
 opt-level = 3

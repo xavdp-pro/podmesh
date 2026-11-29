@@ -57,7 +57,13 @@ try:
     refused(hostwide('network_declare', network_uuid=NET, prefix=PREFIX, pool='10.86.201.5/24'), 'network address', 'pool naming a host address')
     # A pool that the host already routes (its own LAN) is somebody else's network: refused on the
     # overlap, whatever prefix would contain it.
-    refused(hostwide('network_declare', network_uuid=NET, prefix='192.168.0.0/16', pool='192.168.10.0/24'), 'already exists', 'pool overlapping a route the host already holds')
+    host_cidr = next(
+        (tok for l in initial_routes for tok in [l.split()[0]] if '/' in tok and tok != 'default'),
+        '198.51.100.0/24',
+    )
+    host_octets = host_cidr.split('/')[0].split('.')
+    host_super = f'{host_octets[0]}.{host_octets[1]}.0.0/16' if host_cidr.endswith('/24') else host_cidr
+    refused(hostwide('network_declare', network_uuid=NET, prefix=host_super, pool=host_cidr), 'already exists', 'pool overlapping a route the host already holds')
 
     declared = A.ok(hostwide('network_declare', network_uuid=NET, prefix=PREFIX, pool=POOL, peer_pools=PEERS))
     d = declared['declaration']

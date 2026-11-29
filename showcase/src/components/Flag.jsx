@@ -1,7 +1,7 @@
 import React, { useId } from 'react'
 
 /**
- * SVG flags, identical to xavdp.pro on gbs-l0.
+ * SVG flags, identical to xavdp.pro.
  * Emoji flags do not render properly on many Linux desktops.
  */
 

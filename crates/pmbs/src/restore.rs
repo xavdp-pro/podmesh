@@ -116,7 +116,7 @@ impl Staging {
     // Deliberately no Drop/remove_dir_all: retain only this exclusively created
     // private tree on failure. Never delete unknown partial objects by pathname.
 }
-fn endpoint(remote: &str) -> Result<reqwest::Url, String> {
+pub fn endpoint(remote: &str) -> Result<reqwest::Url, String> {
     let url = reqwest::Url::parse(remote).map_err(|_| invalid("invalid PMBS endpoint"))?;
     let loopback = url.host_str().and_then(|host| {
         host.trim_start_matches('[').trim_end_matches(']').parse::<std::net::IpAddr>().ok()
@@ -197,6 +197,13 @@ async fn restore(args: &RestoreArgs, client: &reqwest::Client) -> Result<Value, 
     let mut matches = listing.snapshots.into_iter().filter(|m| m.id == args.snapshot && m.backup_type == args.backup_type);
     let manifest = matches.next().ok_or_else(|| invalid("requested server snapshot identity not found"))?;
     if matches.next().is_some() { return Err(invalid("ambiguous server snapshot identity")); }
+    if (manifest.manifest_class == pmbs::ManifestClass::Forensic || manifest.quarantine)
+        && !args.allow_forensic_restore
+    {
+        return Err(invalid(
+            "forensic quarantine manifest cannot be restored without --allow-forensic-restore",
+        ));
+    }
     validate_manifest(&manifest, args.max_bytes)?;
     let stage = Staging::new(&args.destination).map_err(io_error)?;
     let result: Result<Value, String> = async {
@@ -258,7 +265,7 @@ mod tests {
             full.extend(bytes);
         }
         let f = BackupFile { path: "nested/file".into(), size: full.len() as u64, digest: format!("blake3:{}", blake3::hash(&full).to_hex()), chunks_count: chunks.len(), chunks };
-        BackupManifest { id: "snapshot".into(), backup_type: "podman".into(), backup_time: "2026-10-22T00:00:00Z".into(), files: HashMap::from([(f.path.clone(), f)]), total_logical_bytes: full.len() as u64, chunks_count: payloads.len(), verified: false, verified_at: None }
+        BackupManifest { id: "snapshot".into(), backup_type: "podman".into(), backup_time: "2026-10-22T00:00:00Z".into(), files: HashMap::from([(f.path.clone(), f)]), total_logical_bytes: full.len() as u64, chunks_count: payloads.len(), verified: false, verified_at: None, manifest_class: pmbs::ManifestClass::Canonical, quarantine: false, parent_baseline: None, merge_state: None, gc_root: true }
     }
     #[test]
     fn manifest_layout_and_path_policy_rejects_before_writes() {
@@ -346,7 +353,7 @@ mod tests {
         (MockServer(task), state, format!("http://{addr}"))
     }
     fn args(t: &Temp, remote: String) -> RestoreArgs {
-        RestoreArgs { destination: t.0.join("output"), datastore: "store".into(), snapshot: "snapshot".into(), backup_type: "podman".into(), remote, max_bytes: 2 * CHUNK_SIZE as u64 }
+        RestoreArgs { destination: t.0.join("output"), datastore: "store".into(), snapshot: "snapshot".into(), backup_type: "podman".into(), remote, max_bytes: 2 * CHUNK_SIZE as u64, allow_forensic_restore: false }
     }
     fn client(token: &str) -> reqwest::Client { restore_client(token).unwrap() }
     #[tokio::test]
@@ -465,6 +472,33 @@ mod tests {
             _ => panic!("restore CLI did not select native restore"),
         }
         assert!(Cli::try_parse_from(["pmbs", "restore", "/owned/new", "--snapshot", "id"]).is_err());
+    }
+
+    #[tokio::test]
+    async fn forensic_quarantine_manifest_blocked_unless_allow_forensic_restore_is_passed() {
+        let (_server, mut state, _remote) = start_mock().await;
+        state.manifest.manifest_class = pmbs::ManifestClass::Forensic;
+        state.manifest.quarantine = true;
+        state.manifest.parent_baseline = Some("snap_worm_pre_alert_20261104".into());
+        state.manifest.merge_state = Some(pmbs::MergeState::Pending);
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let remote = format!("http://{}", listener.local_addr().unwrap());
+        let task = tokio::spawn(async move {
+            axum::serve(listener, Router::new().fallback(get(serve)).with_state(state))
+                .await
+                .unwrap();
+        });
+        let _guard = MockServer(task);
+        let t = Temp::new();
+        let mut a = args(&t, remote);
+        let err = restore(&a, &client(TOKEN)).await.unwrap_err();
+        assert!(err.contains("--allow-forensic-restore"));
+        assert!(!a.destination.exists());
+
+        a.allow_forensic_restore = true;
+        let report = restore(&a, &client(TOKEN)).await.unwrap();
+        assert_eq!(report["ok"], true);
+        assert!(a.destination.join("nested/file").is_file());
     }
 
 }
