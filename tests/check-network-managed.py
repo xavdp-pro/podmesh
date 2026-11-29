@@ -53,7 +53,7 @@ try:
     refused(request('create', u, reference, image=image, command=['sleep', '600'], network_profile='managed'), 'needs a network declared', 'managed create with no declaration')
     refused(request('create', u, reference, image=image, command=['sleep', '600']), 'network_profile is required', 'create without a profile')
     refused(request('create', u, reference, image=image, command=['sleep', '600'], network_profile='bridge'), 'must be isolated or managed', 'create with an unknown profile')
-    refused(hostwide('network_declare', network_uuid=NET, prefix=PREFIX, pool='10.87.1.0/24'), 'pool must lie inside prefix', 'pool outside the prefix')
+    refused(hostwide('network_declare', network_uuid=NET, prefix=PREFIX, pool='198.51.100.0/24'), 'pool must lie inside prefix', 'pool outside the prefix')
     refused(hostwide('network_declare', network_uuid=NET, prefix=PREFIX, pool='10.86.201.5/24'), 'network address', 'pool naming a host address')
     # A pool that the host already routes (its own LAN) is somebody else's network: refused on the
     # overlap, whatever prefix would contain it.
@@ -110,7 +110,7 @@ try:
     assert any(r['ip'] == wip and r['effective'] is True for r in pub['effective']['published_routes']), pub
     assert any(l.startswith(f'{wip} ') and f'via {VIAS[0]}' in l for l in routes()), routes()
     refused(hostwide('network_route_publish', universe_uuid=str(uuid.uuid4()), ip=wip, via=VIAS[1]), 'already effective', 'a second announcement of one address')
-    refused(hostwide('network_route_publish', universe_uuid=str(uuid.uuid4()), ip='10.99.0.1', via=VIAS[1]), 'outside the declared prefix', 'a route outside the prefix')
+    refused(hostwide('network_route_publish', universe_uuid=str(uuid.uuid4()), ip='203.0.113.1', via=VIAS[1]), 'outside the declared prefix', 'a route outside the prefix')
     refused(hostwide('network_undeclare', network_uuid=NET), 'remain', 'undeclare while allocations and routes remain')
     A.ok(hostwide('network_route_withdraw', universe_uuid=w))
     assert not any(l.startswith(f'{wip} ') for l in routes()), 'the /32 survived its withdrawal'

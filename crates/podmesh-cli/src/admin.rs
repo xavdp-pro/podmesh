@@ -24,7 +24,7 @@ pub fn get_cluster_status() -> ClusterStatusReport {
     ClusterStatusReport {
         ok: true,
         service: "podmesh-manager".to_string(),
-        version: "2.5.3".to_string(),
+        version: "2.5.6".to_string(),
         active_manager: "mgr-leader".to_string(),
         quorum: true,
         replicas_count: 3,

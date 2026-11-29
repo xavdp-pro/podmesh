@@ -130,7 +130,7 @@ async fn status_handler(State(state): State<AppState>) -> impl IntoResponse {
     Json(StatusResponse {
         ok: true,
         service: "podmesh-backup-server".to_string(),
-        version: "2.5.3".to_string(),
+        version: "2.5.6".to_string(),
         datastores: names,
         dedup_engine: "BLAKE3 CAS 4MB (Pure Rust)".to_string(),
         op10_verifier_ready: false,

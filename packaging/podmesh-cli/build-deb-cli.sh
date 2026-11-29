@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# PodMesh Unified CLI (podmesh-ctl) v2.5.3 — Debian 13 (Trixie) Package Builder
+# PodMesh Unified CLI (podmesh-ctl) v2.5.6 — Debian 13 (Trixie) Package Builder
 # Hardened under Claude Fable 5.1 & GPT-6 Astra Counter-Reviews:
 #  - Enforces 0755 on ./ and OS directories
 #  - Replaces: podmesh (<< 2.5.3) to prevent /usr/bin/podmesh-ctl collision
@@ -10,7 +10,7 @@ set -euo pipefail
 umask 0022
 
 PKG_NAME="podmesh-cli"
-PKG_VERSION="2.5.3"
+PKG_VERSION="2.5.6"
 PKG_ARCH="amd64"
 ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 BUILD_DIR="$(mktemp -d /tmp/build-${PKG_NAME}.XXXXXX)"
@@ -43,12 +43,12 @@ Priority: optional
 Architecture: ${PKG_ARCH}
 Installed-Size: ${INSTALLED_SIZE}
 Depends: libc6 (>= 2.36)
-Recommends: podmesh (>= 2.5.3) | podmesh-meshfs (>= 2.5.3)
+Recommends: podmesh (>= 2.5.6) | podmesh-meshfs (>= 2.5.6)
 Replaces: podmesh (<< 2.5.3)
 Breaks: podmesh (<< 2.5.3)
 Maintainer: Xavier DP <xavier@xavdp.pro>
 Homepage: https://podmesh.xavdp.pro
-Description: PodMesh Unified CLI (podmesh-ctl) — AI-First Orchestration, HA & Replication (v2.5.3)
+Description: PodMesh Unified CLI (podmesh-ctl) — AI-First Orchestration, HA & Replication (v2.5.6)
  Native command line control tool for PodMesh nodes, warm standby failover,
  Ed25519 cryptographic takeover proof generation, universe replication,
  and cross-host disaster recovery. Outputs deterministic JSON for AI agents.

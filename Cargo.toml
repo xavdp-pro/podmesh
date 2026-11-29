@@ -10,9 +10,9 @@ members = [
 
 [package]
 name = "podmesh"
-version = "2.5.3"
+version = "2.5.6"
 edition = "2021"
-license = "Apache-2.0"
+license = "AGPL-3.0-or-later"
 description = "Local Podman operations for human-agent tandems"
 
 [features]

@@ -76,7 +76,7 @@ async fn main() -> ExitCode {
                 port = d.port,
                 data_dir = %d.data_dir.display(),
                 socket = %d.socket.display(),
-                "Starting PMBS Pure Rust daemon v2.5.3"
+                "Starting PMBS Pure Rust daemon v2.5.6"
             );
 
             let _ = fs::create_dir_all(&d.data_dir);

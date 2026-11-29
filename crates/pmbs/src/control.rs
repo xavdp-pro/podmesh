@@ -82,7 +82,7 @@ pub async fn start_control_socket(state: AppState, socket_path: PathBuf) -> std:
                                     serde_json::json!({
                                         "ok": true,
                                         "service": "podmesh-backup-server",
-                                        "version": "2.5.3",
+                                        "version": "2.5.6",
                                         "datastores": names,
                                         "dedupEngine": "BLAKE3 CAS 4MB (Pure Rust)",
                                         "op10VerifierReady": false,
