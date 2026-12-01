@@ -296,7 +296,7 @@ Priority: optional
 Architecture: ${ARCH}
 Depends: libc6, wireguard-tools, iproute2, iputils-ping, cage, seatd, libegl-mesa0, libgles2, libwayland-client0, libwayland-egl1, libxkbcommon0, libxkbcommon-x11-0
 Recommends: cups, ipp-usb, pcscd, opensc-pkcs11, pipewire, wireplumber, freerdp3-x11
-Maintainer: SHAPER OS Project <maintainers@shaper-os.org>
+Maintainer: SHAPER OS Project <xavier@xavdp.pro>
 Description: Generic Vendor-Agnostic SHAPER ThinBox Kiosk Appliance Suite
  Turns any Debian 13 (Trixie) x86_64 thin client (Lenovo/HP/Dell) or ~20 EUR
  ARM64 SBC (Orange Pi Zero 3 / 3B) into an immutable read-only remote desktop
