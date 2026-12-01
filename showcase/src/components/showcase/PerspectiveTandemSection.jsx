@@ -32,14 +32,14 @@ export function GitHubIcon({ size = 18, className = '' }) {
 }
 
 /**
- * Bannière doctrinale et sélecteur de perspective Humain ⇄ Agent IA.
+ * Doctrinal banner and Human ⇄ AI Agent perspective switcher.
  */
 export default function PerspectiveTandemSection({
   tandemData,
   githubData,
   currentPerspective = 'all',
   onSelectPerspective,
-  locale = 'fr',
+  locale = 'en',
 }) {
   if (!tandemData) return null
 
@@ -58,7 +58,7 @@ export default function PerspectiveTandemSection({
     },
     {
       id: 'geek',
-      label: { fr: 'Ingénieur Système (Geek)', en: 'Systems Engineer (Geek)', es: 'Ingeniero / Geek' },
+      label: { fr: 'Systems Engineer (Geek)', en: 'Systems Engineer (Geek)', es: 'Ingeniero / Geek' },
       icon: Cpu,
       color: 'sky-500',
     },
@@ -181,7 +181,7 @@ export default function PerspectiveTandemSection({
 }
 
 /**
- * Bloc de perspective modulaire pour une technologie spécifique.
+ * Modular perspective cards for a specific technology.
  */
 export function TechnologyPerspectiveCards({ perspectives, currentPerspective = 'all' }) {
   if (!perspectives) return null
@@ -192,7 +192,7 @@ export function TechnologyPerspectiveCards({ perspectives, currentPerspective = 
 
   return (
     <div className="grid gap-4 lg:grid-cols-3">
-      {/* 1. HUMAIN & DÉCIDEUR */}
+      {/* 1. HUMAN & DECISION MAKER */}
       {showHuman && perspectives.human && (
         <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 shadow-xs space-y-3">
           <div className="flex items-center gap-2">
@@ -201,7 +201,7 @@ export function TechnologyPerspectiveCards({ perspectives, currentPerspective = 
             </div>
             <div>
               <h4 className="text-xs font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                Humain &amp; Décideur
+                Human &amp; Decision Maker
               </h4>
               <p className="text-[11px] text-fg-muted font-medium">{perspectives.human.subtitle}</p>
             </div>
@@ -219,7 +219,7 @@ export function TechnologyPerspectiveCards({ perspectives, currentPerspective = 
         </div>
       )}
 
-      {/* 2. INGÉNIEUR SYSTÈME (GEEK) */}
+      {/* 2. SYSTEMS ENGINEER (GEEK) */}
       {showGeek && perspectives.geek && (
         <div className="rounded-2xl border border-sky-500/30 bg-sky-500/5 p-5 shadow-xs space-y-3">
           <div className="flex items-center gap-2">
@@ -246,7 +246,7 @@ export function TechnologyPerspectiveCards({ perspectives, currentPerspective = 
         </div>
       )}
 
-      {/* 3. AGENT IA OPÉRATEUR */}
+      {/* 3. AI AGENT OPERATOR */}
       {showAgent && perspectives.agent && (
         <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 shadow-xs space-y-3">
           <div className="flex items-center gap-2">
@@ -255,7 +255,7 @@ export function TechnologyPerspectiveCards({ perspectives, currentPerspective = 
             </div>
             <div>
               <h4 className="text-xs font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                Tandem Agent IA (Machine)
+                AI Agent Tandem (Machine)
               </h4>
               <p className="text-[11px] text-fg-muted font-medium">{perspectives.agent.subtitle}</p>
             </div>

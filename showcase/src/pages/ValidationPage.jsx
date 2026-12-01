@@ -9,8 +9,8 @@ export function coverage(feature) {
   return { validated, total: feature.checks.length, percentage: Math.round(100 * validated / feature.checks.length) }
 }
 
-export default function ValidationPage({ locale = 'fr' }) {
-  const lang = validationCopy[locale] ? locale : 'fr'
+export default function ValidationPage({ locale = 'en' }) {
+  const lang = validationCopy[locale] ? locale : 'en'
   const copy = validationCopy[lang]
   const timestamp = snapshot.updatedAtUTC || `${snapshot.updatedAt}T12:00:00Z`
   const date = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }).format(new Date(timestamp))
@@ -46,17 +46,17 @@ export default function ValidationPage({ locale = 'fr' }) {
       viewAll: "Todos los criterios"
     }
   }[lang] || {
-    eyebrow: "Synthèse d'avancement",
-    title: "Grandes fonctionnalités",
-    global: "Couverture globale",
-    globalCardTitle: "Couverture globale vérifiée",
-    globalCardDesc: "Synthèse des 5 chantiers fonctionnels qualifiés sur le fer.",
-    viewAll: "Tous les critères"
+    eyebrow: "Roadmap Progress",
+    title: "Major Features",
+    global: "Overall coverage",
+    globalCardTitle: "Verified overall coverage",
+    globalCardDesc: "Summary of all 5 functional milestones qualified on iron.",
+    viewAll: "All criteria"
   }
 
   return (
     <article id="validation" tabIndex={-1} className="scroll-mt-24 space-y-9">
-      {/* Barre de progression synthétique en début de page */}
+      {/* Summary progress bar at top of page */}
       <section
         className="rounded-2xl border border-line bg-surface p-5 sm:p-7"
         aria-label={heroLabels.title}
@@ -115,7 +115,7 @@ export default function ValidationPage({ locale = 'fr' }) {
             )
           })}
 
-          {/* 6e carte : Synthèse globale */}
+          {/* 6th card: Overall summary */}
           <a
             href="#validation-criteria"
             className="group flex flex-col justify-between rounded-xl border border-accent/30 bg-accent/5 p-5 transition-all hover:border-accent hover:bg-accent/10"

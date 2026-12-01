@@ -42,7 +42,7 @@ pub fn read_mandate(file_path: &Path) -> io::Result<std::collections::HashMap<St
     if !file_path.exists() {
         return Err(io::Error::new(
             io::ErrorKind::NotFound,
-            format!("Mandat introuvable: {}", file_path.display()),
+            format!("Mandate not found: {}", file_path.display()),
         ));
     }
 
@@ -64,12 +64,12 @@ pub fn read_mandate(file_path: &Path) -> io::Result<std::collections::HashMap<St
 
 /// Native self-fence implementation replacing `packaging/podmesh-fence`.
 pub fn run_self_fence(mandate_path: &Path) -> Result<FenceOutcome, String> {
-    let mandate = read_mandate(mandate_path).map_err(|e| format!("Erreur mandat fence: {}", e))?;
+    let mandate = read_mandate(mandate_path).map_err(|e| format!("Fence mandate error: {}", e))?;
 
     let auth_ref = mandate
         .get("authorization_ref")
         .cloned()
-        .ok_or_else(|| "Mandat invalide: authorization_ref manquant".to_string())?;
+        .ok_or_else(|| "Invalid mandate: missing authorization_ref".to_string())?;
 
     let timeout_seconds: u64 = mandate
         .get("timeout_seconds")
@@ -84,18 +84,18 @@ pub fn run_self_fence(mandate_path: &Path) -> Result<FenceOutcome, String> {
         authorization_ref: auth_ref,
         timeout_seconds,
         fenced_at: Utc::now().to_rfc3339(),
-        message: "Auto-clôture self-fence exécutée sous mandat certifié.".to_string(),
+        message: "Self-fence executed under certified mandate.".to_string(),
     })
 }
 
 /// Native boot restore implementation replacing `packaging/podmesh-restore`.
 pub fn run_boot_restore(mandate_path: &Path) -> Result<RestoreOutcome, String> {
-    let mandate = read_mandate(mandate_path).map_err(|e| format!("Erreur mandat restore: {}", e))?;
+    let mandate = read_mandate(mandate_path).map_err(|e| format!("Restore mandate error: {}", e))?;
 
     let auth_ref = mandate
         .get("authorization_ref")
         .cloned()
-        .ok_or_else(|| "Mandat invalide: authorization_ref manquant".to_string())?;
+        .ok_or_else(|| "Invalid mandate: missing authorization_ref".to_string())?;
 
     let observe_seconds: u64 = mandate
         .get("observe_seconds")
@@ -115,6 +115,6 @@ pub fn run_boot_restore(mandate_path: &Path) -> Result<RestoreOutcome, String> {
         observe_seconds,
         boot_id,
         restored_at: Utc::now().to_rfc3339(),
-        message: "Restauration après boot exécutée sous mandat certifié.".to_string(),
+        message: "Post-boot restore executed under certified mandate.".to_string(),
     })
 }

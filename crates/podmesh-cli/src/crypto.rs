@@ -87,17 +87,17 @@ pub fn verify_canonical_json(
     value: &serde_json::Value,
     signature_hex: &str,
 ) -> Result<bool, String> {
-    let pub_bytes = hex::decode(public_key_hex).map_err(|e| format!("Clé publique invalide: {}", e))?;
+    let pub_bytes = hex::decode(public_key_hex).map_err(|e| format!("Invalid public key: {}", e))?;
     if pub_bytes.len() != 32 {
-        return Err("Taille de clé publique invalide (32 octets attendus)".to_string());
+        return Err("Invalid public key length (expected 32 bytes)".to_string());
     }
     let mut key_arr = [0u8; 32];
     key_arr.copy_from_slice(&pub_bytes);
     let verifying_key = VerifyingKey::from_bytes(&key_arr).map_err(|e| e.to_string())?;
 
-    let sig_bytes = hex::decode(signature_hex).map_err(|e| format!("Signature invalide: {}", e))?;
+    let sig_bytes = hex::decode(signature_hex).map_err(|e| format!("Invalid signature: {}", e))?;
     if sig_bytes.len() != 64 {
-        return Err("Taille de signature invalide (64 octets attendus)".to_string());
+        return Err("Invalid signature length (expected 64 bytes)".to_string());
     }
     let mut sig_arr = [0u8; 64];
     sig_arr.copy_from_slice(&sig_bytes);

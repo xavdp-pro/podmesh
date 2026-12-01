@@ -21,7 +21,7 @@ export default function StoragePage() {
   const [addStorageOpen, setAddStorageOpen] = useState(false)
   const [newPool, setNewPool] = useState({
     id: 'stg-pool-01',
-    name: 'Stockage Partagé MeshFS',
+    name: 'MeshFS Shared Storage',
     site: 'site-a',
     type: 'meshfs-merkle',
     path: '/meshfs/universes',
@@ -34,7 +34,7 @@ export default function StoragePage() {
       const [regRes, stgRes] = await Promise.all([api.podmesh.registries(), api.podmesh.storage()])
       setData({ registries: regRes.registries || [], storages: stgRes.storages || [] })
     } catch (err) {
-      showToast({ title: 'Erreur Stockage', description: err.message, variant: 'danger' })
+      showToast({ title: 'Storage Error', description: err.message, variant: 'danger' })
     } finally {
       setLoading(false)
     }
@@ -48,11 +48,11 @@ export default function StoragePage() {
     e.preventDefault()
     try {
       await api.podmesh.addStorage(newPool)
-      showToast({ title: 'Pool de stockage ajouté', description: `Pool ${newPool.name} créé (${newPool.hasPodmeshRuntime ? 'avec' : 'SANS'} PodMesh requis)`, variant: 'success' })
+      showToast({ title: 'Storage Pool Added', description: `Pool ${newPool.name} created (${newPool.hasPodmeshRuntime ? 'with' : 'WITHOUT'} PodMesh required)`, variant: 'success' })
       setAddStorageOpen(false)
       loadData()
     } catch (err) {
-      showToast({ title: 'Échec ajout pool', description: err.message, variant: 'danger' })
+      showToast({ title: 'Add Pool Failed', description: err.message, variant: 'danger' })
     }
   }
 
@@ -73,7 +73,7 @@ export default function StoragePage() {
             <HardDrive className="text-accent" size={24} /> Stockages & Registres OCI
           </h1>
           <p className="mt-1 text-xs text-fg-muted">
-            Pools Btrfs CoW, Registres Conteneurs Dédiés (CT 2211 / CT 2111) et Aperçu MeshFS (Système de fichiers distribué élastique de 1 à N nœuds).
+            Btrfs CoW pools, dedicated OCI container registries (CT 2211 / CT 2111), and MeshFS distributed storage (elastic from 1 to N nodes).
           </p>
         </div>
 
@@ -82,7 +82,7 @@ export default function StoragePage() {
           onClick={() => setAddStorageOpen(true)}
           className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-accent-fg shadow-sm hover:opacity-90"
         >
-          <Plus size={15} /> Ajouter Pool de Stockage
+          <Plus size={15} /> Add Storage Pool
         </button>
       </div>
 
@@ -91,21 +91,21 @@ export default function StoragePage() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Sparkles className="text-accent" size={20} />
-            <h3 className="text-base font-bold text-fg">MeshFS — Système de Fichiers Distribué Élastique (Phase F)</h3>
+            <h3 className="text-base font-bold text-fg">MeshFS — Elastic Distributed Filesystem</h3>
           </div>
           <span className="rounded bg-accent/20 px-2 py-0.5 text-xs font-bold text-accent">
-            Prévu en Phase Finale (Phase F)
+            1-to-N Elastic Mesh
           </span>
         </div>
         <p className="text-xs text-fg-muted leading-relaxed">
-          Inspiré de CephFS mais infiniment plus simple à déployer : fonctionne de 1 nœud seul jusqu'à N nœuds élastiques, sur des serveurs <strong>avec OU sans PodMesh installé</strong>, avec déduplication et sauvegardes incrémentales structurelles (Merkle trees).
+          CephFS-grade resilience without the operational complexity: scales from 1 standalone node to N elastic nodes on hosts <strong>with OR without PodMesh installed</strong>, featuring CAS deduplication and structural Merkle snapshots.
         </p>
       </div>
 
       {/* Storage Pools List */}
       <section className="space-y-3">
         <h2 className="text-base font-bold text-fg flex items-center gap-2">
-          <FolderTree size={18} className="text-accent" /> Pools de Stockage Actifs ({data.storages.length})
+          <FolderTree size={18} className="text-accent" /> Active Storage Pools ({data.storages.length})
         </h2>
         <div className="grid gap-4 md:grid-cols-3">
           {data.storages.map((stg) => (
@@ -119,8 +119,8 @@ export default function StoragePage() {
               </div>
               <div className="text-xs space-y-1 text-fg-muted">
                 <div>Point de montage : <span className="font-mono text-fg">{stg.path}</span></div>
-                <div>Capacité : <span className="font-mono text-fg">{stg.usedGb} / {stg.totalGb} GiB</span></div>
-                <div>Déploiement : <span className={stg.requiresPodmeshOnHost ? 'text-emerald-500' : 'text-amber-400 font-medium'}>{stg.deploymentMode}</span></div>
+                <div>Capacity: <span className="font-mono text-fg">{stg.usedGb} / {stg.totalGb} GiB</span></div>
+                <div>Deployment: <span className={stg.requiresPodmeshOnHost ? 'text-emerald-500' : 'text-amber-400 font-medium'}>{stg.deploymentMode}</span></div>
               </div>
               <div className="flex flex-wrap gap-1 pt-1 border-t border-line/60">
                 {(stg.features || []).map((feat) => (
@@ -137,7 +137,7 @@ export default function StoragePage() {
       {/* OCI Registries */}
       <section className="space-y-3">
         <h2 className="text-base font-bold text-fg flex items-center gap-2">
-          <Database size={18} className="text-sky-400" /> Registres OCI Dédiés ({data.registries.length})
+          <Database size={18} className="text-sky-400" /> Dedicated OCI Registries ({data.registries.length})
         </h2>
         <div className="grid gap-4 md:grid-cols-2">
           {data.registries.map((reg) => (
@@ -152,10 +152,10 @@ export default function StoragePage() {
                 </span>
               </div>
               <div className="text-xs text-fg-muted">
-                Backend Stockage : <span className="font-mono text-fg">{reg.storageBackend}</span>
+                Storage Backend: <span className="font-mono text-fg">{reg.storageBackend}</span>
               </div>
               <div className="space-y-2">
-                <p className="text-[11px] font-semibold text-fg-muted">Images Scellées & Vérifiées :</p>
+                <p className="text-[11px] font-semibold text-fg-muted">Sealed & Verified Images:</p>
                 <div className="space-y-1.5">
                   {(reg.images || []).map((img) => (
                     <div key={`${img.repository}:${img.tag}`} className="rounded bg-surface-2 p-2 text-xs border border-line flex items-center justify-between">
@@ -173,13 +173,13 @@ export default function StoragePage() {
         </div>
       </section>
 
-      {/* Modal Ajout Stockage */}
+      {/* Add Storage Pool Modal */}
       {addStorageOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
           <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-fg">Ajouter un Pool de Stockage</h3>
+            <h3 className="text-lg font-bold text-fg">Add a Storage Pool</h3>
             <p className="mt-1 text-xs text-fg-muted">
-              Prend en charge les pools Btrfs locaux ou MeshFS distribués.
+              Supports local Btrfs CoW pools and distributed MeshFS volumes.
             </p>
             <form onSubmit={handleAddStorage} className="mt-4 space-y-3 text-xs">
               <div>
@@ -204,18 +204,18 @@ export default function StoragePage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-fg mb-1">Type de Stockage</label>
+                  <label className="block font-semibold text-fg mb-1">Storage Type</label>
                   <Select
                     value={newPool.type}
                     onChange={(val) => setNewPool({ ...newPool, type: val })}
                     options={[
-                      { value: 'meshfs-merkle', label: 'MeshFS (Merkle Distribué)' },
+                      { value: 'meshfs-merkle', label: 'MeshFS (Distributed Merkle CAS)' },
                       { value: 'btrfs-cow', label: 'Btrfs CoW Local' },
                     ]}
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-fg mb-1">Capacité (GiB)</label>
+                  <label className="block font-semibold text-fg mb-1">Capacity (GiB)</label>
                   <input
                     type="number"
                     value={newPool.totalGb}
@@ -240,13 +240,13 @@ export default function StoragePage() {
                   onClick={() => setAddStorageOpen(false)}
                   className="rounded-lg border border-line px-4 py-2 font-medium text-fg hover:bg-surface-2"
                 >
-                  Annuler
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   className="rounded-lg bg-accent px-4 py-2 font-bold text-accent-fg shadow-sm hover:opacity-90"
                 >
-                  Créer le Pool
+                  Create Pool
                 </button>
               </div>
             </form>

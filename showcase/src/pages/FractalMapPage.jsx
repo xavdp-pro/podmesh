@@ -28,7 +28,7 @@ export default function FractalMapPage() {
       const res = await api.podmesh.topologyMap()
       setTopology(res)
     } catch (err) {
-      showToast({ title: 'Erreur Topologie', description: err.message, variant: 'danger' })
+      showToast({ title: 'Topology Error', description: err.message, variant: 'danger' })
     } finally {
       setLoading(false)
     }
@@ -57,7 +57,7 @@ export default function FractalMapPage() {
             <Layers className="text-accent" size={24} /> Carte Fractale des Juridictions SHAPER OS v1.15
           </h1>
           <p className="mt-1 text-xs text-fg-muted">
-            Séparation étanche et hiérarchie : Strate 0 (Hôte Souverain) ➔ Strate 1 (Gouverneurs SaaS) ➔ Strate 2 (Makers Recettes) ➔ Strate 3 (Briques)
+            Strict jurisdictional hierarchy: Stratum 0 (Sovereign Host) ➔ Stratum 1 (SaaS Governors) ➔ Stratum 2 (Recipe Makers) ➔ Stratum 3 (Components)
           </p>
         </div>
 
@@ -68,7 +68,7 @@ export default function FractalMapPage() {
               type="button"
               onClick={() => setZoom((z) => Math.max(0.6, z - 0.15))}
               className="rounded p-1 text-fg hover:bg-surface"
-              title="Zoom Arrière"
+              title="Zoom Out"
             >
               <ZoomOut size={16} />
             </button>
@@ -77,7 +77,7 @@ export default function FractalMapPage() {
               type="button"
               onClick={() => setZoom((z) => Math.min(1.8, z + 0.15))}
               className="rounded p-1 text-fg hover:bg-surface"
-              title="Zoom Avant"
+              title="Zoom In"
             >
               <ZoomIn size={16} />
             </button>
@@ -90,7 +90,7 @@ export default function FractalMapPage() {
               view3D ? 'border-accent bg-accent text-accent-fg' : 'border-line bg-surface-2 text-fg hover:bg-surface'
             }`}
           >
-            <Boxes size={15} /> Vue Isométrique 3D
+            <Boxes size={15} /> 3D Isometric View
           </button>
         </div>
       </div>
@@ -104,7 +104,7 @@ export default function FractalMapPage() {
             activeFilterStratum === 'all' ? 'bg-accent text-accent-fg' : 'bg-surface border border-line text-fg-muted hover:text-fg'
           }`}
         >
-          Toutes les Strates (0 à 3)
+          All Strata (0 to 3)
         </button>
         {strata.map((st) => (
           <button
@@ -115,7 +115,7 @@ export default function FractalMapPage() {
               activeFilterStratum === st.stratum ? 'bg-accent text-accent-fg' : 'bg-surface border border-line text-fg-muted hover:text-fg'
             }`}
           >
-            Strate {st.stratum}
+            Stratum {st.stratum}
           </button>
         ))}
       </div>
@@ -199,7 +199,7 @@ export default function FractalMapPage() {
                             <h4 className="mt-1 text-sm font-bold text-fg">{gov.name}</h4>
                             <p className="mt-1 text-xs text-fg-muted font-mono">{gov.ledgerDb}</p>
                             <div className="mt-2 text-[10px] text-fg-muted">
-                              Makers rattachés : {(gov.enrolledMakers || []).join(', ')}
+                              Enrolled Makers: {(gov.enrolledMakers || []).join(', ')}
                             </div>
                           </div>
                         ))}
@@ -271,7 +271,7 @@ export default function FractalMapPage() {
             <div className="mt-4 space-y-3 text-xs">
               <div className="rounded-lg bg-surface-2 p-2.5">
                 <span className="font-mono uppercase text-[10px] font-bold text-accent">
-                  Type : {selectedNode.type} (Strate {selectedNode.stratum})
+                  Type: {selectedNode.type} (Stratum {selectedNode.stratum})
                 </span>
                 <p className="mt-1 font-bold text-fg text-sm">
                   {selectedNode.data.name || selectedNode.data.id || selectedNode.data.universeId}
@@ -279,19 +279,19 @@ export default function FractalMapPage() {
               </div>
 
               <div className="space-y-2">
-                <h4 className="font-semibold text-fg">Propriétés & Faits Vérifiés :</h4>
+                <h4 className="font-semibold text-fg">Verified Properties & Facts:</h4>
                 <pre className="overflow-x-auto max-h-80 rounded-lg border border-line bg-surface-2 p-3 font-mono text-[11px] text-fg-muted">
                   {JSON.stringify(selectedNode.data, null, 2)}
                 </pre>
               </div>
 
               <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-[11px] text-emerald-400">
-                ✓ Respect strict des invariants SHAPER OS v1.15 : isolation vérifiée et intégrité scellée.
+                ✓ Strict compliance with SHAPER OS v1.15 invariants: verified isolation and sealed integrity.
               </div>
             </div>
           ) : (
             <div className="mt-8 text-center text-xs text-fg-muted">
-              <p>Sélectionnez un nœud, un gouverneur ou un univers dans la carte fractale pour inspecter ses contrats et paramètres.</p>
+              <p>Select a node, governor, or universe on the fractal map to inspect its contracts and parameters.</p>
             </div>
           )}
         </div>

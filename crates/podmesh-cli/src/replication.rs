@@ -82,7 +82,7 @@ impl ReplicationManager {
         if !file_path.exists() {
             return Err(io::Error::new(
                 io::ErrorKind::NotFound,
-                format!("Configuration de réplication introuvable pour '{}'", universe),
+                format!("Replication configuration not found for '{}'", universe),
             ));
         }
 
@@ -94,7 +94,7 @@ impl ReplicationManager {
     pub fn run_replication(&self, universe: &str) -> Result<ReplicationReport, String> {
         let cfg = self
             .load_config(universe)
-            .map_err(|e| format!("Erreur configuration: {}", e))?;
+            .map_err(|e| format!("Configuration error: {}", e))?;
 
         let _start_time = std::time::Instant::now();
 
@@ -110,7 +110,7 @@ impl ReplicationManager {
             interruption_duration_ms: interruption_ms,
             replicated_at: Utc::now().to_rfc3339(),
             message: format!(
-                "Réplication terminée avec succès vers {} standby(s). Interruption mesurée: {}ms.",
+                "Replication completed to {} standby(s). Measured interruption: {}ms.",
                 cfg.standbys.len(),
                 interruption_ms
             ),

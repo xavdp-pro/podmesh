@@ -9,13 +9,13 @@ echo "  PODMESH SUITE — Production Build & Packaging (PROD MODE)"
 echo "  100% Pure Rust Binaries + Hardened Debian Packages (.deb)"
 echo "=========================================================="
 
-# 1. Compilation Release optimisée avec LTO
-echo "--> [1/4] Compilation des binaires Rust en mode RELEASE (LTO, stripped)..."
+# 1. Optimized LTO release build
+echo "--> [1/4] Building Rust workspace binaries in RELEASE mode (LTO, stripped)..."
 cargo build --release --workspace --manifest-path "${ROOT_DIR}/Cargo.toml"
 
-# 2. Build Frontend Showcase production
+# 2. Build Frontend Showcase production bundle
 if [ -d "${ROOT_DIR}/showcase" ]; then
-    echo "--> [2/4] Compilation des assets Frontend Showcase (Vite / React 19)..."
+    echo "--> [2/4] Building Frontend Showcase assets (Vite / React 19)..."
     cd "${ROOT_DIR}/showcase"
     if [ ! -d "node_modules" ] && [ -d "${ROOT_DIR}/../podmesh-manager/node_modules" ]; then
         ln -s "${ROOT_DIR}/../podmesh-manager/node_modules" ./node_modules
@@ -24,38 +24,38 @@ if [ -d "${ROOT_DIR}/showcase" ]; then
     cd "${ROOT_DIR}"
 fi
 
-# 3. Génération de tous les paquets Debian
-echo "--> [3/5] Génération de la suite complète de paquets Debian..."
+# 3. Generate all Debian packages
+echo "--> [3/5] Generating complete Debian package suite..."
 bash "${ROOT_DIR}/packaging/build-all-debs.sh"
 
-# 4. Génération des 2 canaux de repositories APT Debian
-echo "--> [4/5] Indexation des 2 canaux de repositories APT Debian (DEV & PROD)..."
+# 4. Generate both Debian APT repository channels
+echo "--> [4/5] Indexing Debian APT repository channels (DEV & PROD)..."
 bash "${ROOT_DIR}/packaging/generate-apt-repos.sh" all
 
-# 5. Synthèse et vérification des empreintes cryptographiques
-echo "--> [5/5] Validation des paquets générés..."
+# 5. Summary and cryptographic digest verification
+echo "--> [5/5] Verifying generated packages..."
 echo ""
 echo "=========================================================="
-echo "  SUCCÈS : TOUS LES COMPOSANTS SONT PRÊTS POUR LA PRODUCTION"
+echo "  SUCCESS: ALL COMPONENTS ARE READY FOR PRODUCTION"
 echo "=========================================================="
 ls -lh "${DIST_DIR}"/*.deb
 echo ""
-echo "Empreintes SHA-256 officielles :"
+echo "Official SHA-256 digests:"
 cat "${DIST_DIR}/SHA256SUMS"
 echo ""
 echo "=========================================================="
-echo "  GUIDE DE DÉPLOIEMENT EN PRODUCTION (1-CLIC SUR VOS NŒUDS) :"
+echo "  PRODUCTION DEPLOYMENT GUIDE (1-CLICK ON YOUR NODES):"
 echo "=========================================================="
-echo "  1. Installer MeshFS (Stockage Distribué & Plugin PVE) :"
+echo "  1. Install MeshFS (Distributed Storage & PVE Plugin):"
 echo "     dpkg -i dist/podmesh-meshfs_2.1.0_amd64.deb"
 echo ""
-echo "  2. Installer PodMesh Backup Server (PMBS) :"
+echo "  2. Install PodMesh Backup Server (PMBS):"
 echo "     dpkg -i dist/podmesh-backup-server_2.1.0_amd64.deb"
 echo ""
-echo "  3. Installer PodMesh Node Engine & Unified CLI :"
+echo "  3. Install PodMesh Node Engine & Unified CLI:"
 echo "     dpkg -i dist/podmesh_0.1.0~experimental7_amd64.deb"
 echo ""
-echo "  4. Vérifier les services systemd :"
+echo "  4. Verify systemd services:"
 echo "     systemctl status meshfs.service"
 echo "     systemctl status pmbs.service"
 echo "     systemctl status podmesh.service"

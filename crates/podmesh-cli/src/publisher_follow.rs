@@ -408,7 +408,7 @@ pub async fn run_publisher_follow(mandate_path: Option<&Path>) -> i32 {
     let epoch = data.get("epoch").and_then(|v| v.as_i64()).unwrap_or(0);
     let mut state = TickState::load(&state_file, &mandate.resource);
 
-    // 3. Renouvellement borné (Bounded Renewal)
+    // 3. Bounded renewal
     if eligible && mandate.renew && !expired {
         let expires_at = data.get("lease").and_then(|l| l.get("expires_at")).and_then(|v| v.as_i64()).unwrap_or(0);
         if expires_at - now <= mandate.renew_below {
@@ -420,7 +420,7 @@ pub async fn run_publisher_follow(mandate_path: Option<&Path>) -> i32 {
         }
     }
 
-    // 4. Si non-éligible
+    // 4. When ineligible
     if !eligible {
         if address_unknown(&data) {
             if active {

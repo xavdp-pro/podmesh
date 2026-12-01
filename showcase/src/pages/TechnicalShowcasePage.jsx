@@ -24,7 +24,7 @@ const LEGACY_ANCHORS = {
 
 export default function TechnicalShowcasePage() {
   const { locale } = useI18n()
-  const copy = guideContent[locale] || guideContent.fr
+  const copy = guideContent[locale] || guideContent.en
   const { hash, pathname } = useLocation()
   const navigate = useNavigate()
   const targetId = LEGACY_ANCHORS[hash.slice(1)] || hash.slice(1)

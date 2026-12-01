@@ -108,9 +108,9 @@ async fn main() -> ExitCode {
 
             // Start Unix Domain Socket
             if let Err(e) = start_control_socket(app_state.clone(), d.socket.clone()).await {
-                error!(path = %d.socket.display(), "Impossible d'initialiser le socket Unix PMBS: {}", e);
+                error!(path = %d.socket.display(), "Failed to initialize PMBS Unix socket: {}", e);
             } else {
-                info!(socket = %d.socket.display(), "Socket de contrôle PMBS actif");
+                info!(socket = %d.socket.display(), "PMBS control socket active");
             }
 
             let app = create_router(app_state);
@@ -118,15 +118,15 @@ async fn main() -> ExitCode {
             let listener = match tokio::net::TcpListener::bind(&addr).await {
                 Ok(l) => l,
                 Err(e) => {
-                    error!("Impossible d'écouter sur {}: {}", addr, e);
+                    error!("Failed to bind on {}: {}", addr, e);
                     return ExitCode::FAILURE;
                 }
             };
 
-            info!(address = %addr, "Serveur HTTP PMBS actif sur :{} (API /api/v1/*)", d.port);
+            info!(address = %addr, "PMBS HTTP server listening on :{} (API /api/v1/*)", d.port);
 
             if let Err(e) = axum::serve(listener, app).await {
-                error!("Erreur serveur HTTP: {}", e);
+                error!("HTTP server error: {}", e);
                 return ExitCode::FAILURE;
             }
         }
@@ -139,7 +139,7 @@ async fn main() -> ExitCode {
                         return ExitCode::SUCCESS;
                     }
                     Err(e) => {
-                        error!("Erreur socket Unix ({}): {}", sock.display(), e);
+                        error!("Unix socket error ({}): {}", sock.display(), e);
                     }
                 }
             }
@@ -152,11 +152,11 @@ async fn main() -> ExitCode {
                         println!("{{\"status\":\"pong\",\"remote\":\"{}\"}}", url);
                         return ExitCode::SUCCESS;
                     }
-                    eprintln!("Erreur statut distant: {}", resp.status());
+                    eprintln!("Remote status error: {}", resp.status());
                     return ExitCode::FAILURE;
                 }
                 Err(e) => {
-                    eprintln!("Erreur connexion HTTP: {}", e);
+                    eprintln!("HTTP connection error: {}", e);
                     return ExitCode::FAILURE;
                 }
             }
@@ -170,7 +170,7 @@ async fn main() -> ExitCode {
                         return ExitCode::SUCCESS;
                     }
                     Err(e) => {
-                        error!("Erreur socket Unix ({}): {}", sock.display(), e);
+                        error!("Unix socket error ({}): {}", sock.display(), e);
                     }
                 }
             }
@@ -181,12 +181,12 @@ async fn main() -> ExitCode {
                 Ok(resp) => match resp.text().await {
                     Ok(body) => println!("{}", body),
                     Err(e) => {
-                        eprintln!("Erreur lecture: {}", e);
+                        eprintln!("Read error: {}", e);
                         return ExitCode::FAILURE;
                     }
                 },
                 Err(e) => {
-                    eprintln!("Erreur connexion PMBS: {}", e);
+                    eprintln!("PMBS connection error: {}", e);
                     return ExitCode::FAILURE;
                 }
             }
@@ -200,12 +200,12 @@ async fn main() -> ExitCode {
                     Ok(resp) => match resp.text().await {
                         Ok(body) => println!("{}", body),
                         Err(e) => {
-                            eprintln!("Erreur: {}", e);
+                            eprintln!("Error: {}", e);
                             return ExitCode::FAILURE;
                         }
                     },
                     Err(e) => {
-                        eprintln!("Erreur datastores: {}", e);
+                        eprintln!("Datastores query error: {}", e);
                         return ExitCode::FAILURE;
                     }
                 }
@@ -218,12 +218,12 @@ async fn main() -> ExitCode {
                     Ok(resp) => match resp.text().await {
                         Ok(body) => println!("{}", body),
                         Err(e) => {
-                            eprintln!("Erreur: {}", e);
+                            eprintln!("Error: {}", e);
                             return ExitCode::FAILURE;
                         }
                     },
                     Err(e) => {
-                        eprintln!("Erreur création datastore: {}", e);
+                        eprintln!("Datastore creation error: {}", e);
                         return ExitCode::FAILURE;
                     }
                 }
@@ -246,7 +246,7 @@ async fn main() -> ExitCode {
                         return if verified { ExitCode::SUCCESS } else { ExitCode::FAILURE };
                     }
                     Err(e) => {
-                        error!("Erreur socket Unix ({}): {}", sock.display(), e);
+                        error!("Unix socket error ({}): {}", sock.display(), e);
                     }
                 }
             }
@@ -262,12 +262,12 @@ async fn main() -> ExitCode {
                 Ok(resp) => match resp.text().await {
                     Ok(body) => println!("{}", body),
                     Err(e) => {
-                        eprintln!("Erreur: {}", e);
+                        eprintln!("Error: {}", e);
                         return ExitCode::FAILURE;
                     }
                 },
                 Err(e) => {
-                    eprintln!("Erreur vérification: {}", e);
+                    eprintln!("Verification error: {}", e);
                     return ExitCode::FAILURE;
                 }
             }
@@ -289,12 +289,12 @@ async fn main() -> ExitCode {
                 Ok(resp) => match resp.text().await {
                     Ok(body) => println!("{}", body),
                     Err(e) => {
-                        eprintln!("Erreur réponse sync: {}", e);
+                        eprintln!("Sync response error: {}", e);
                         return ExitCode::FAILURE;
                     }
                 },
                 Err(e) => {
-                    eprintln!("Erreur requête sync: {}", e);
+                    eprintln!("Sync request error: {}", e);
                     return ExitCode::FAILURE;
                 }
             }

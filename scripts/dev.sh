@@ -31,10 +31,10 @@ echo "=========================================================="
 mkdir -p "${MESHFS_DATA}/chunks" "${MESHFS_DATA}/meta"
 mkdir -p "${PMBS_DATA}/datastores/datastore-default/chunks" "${PMBS_DATA}/datastores/datastore-default/snapshots"
 
-# Nettoyage d'anciens sockets Unix résiduels
+# Clean up stale Unix domain sockets
 rm -f "${MESHFS_SOCK}" "${PMBS_SOCK}"
 
-echo "--> [1/4] Compilation des binaires Rust en mode debug..."
+echo "--> [1/4] Building Rust workspace binaries in debug mode..."
 cargo build --workspace --manifest-path "${ROOT_DIR}/Cargo.toml"
 
 MESHFS_BIN="${ROOT_DIR}/target/debug/meshfs"
@@ -44,19 +44,19 @@ CTL_BIN="${ROOT_DIR}/target/debug/podmesh-ctl"
 PIDS=()
 cleanup() {
     echo ""
-    echo "--> Arrêt propre des processus de développement..."
+    echo "--> Gracefully stopping development processes..."
     for pid in "${PIDS[@]}"; do
         if kill -0 "$pid" 2>/dev/null; then
             kill "$pid" 2>/dev/null || true
         fi
     done
     rm -f "${MESHFS_SOCK}" "${PMBS_SOCK}"
-    echo "--> Environnement Dev arrêté avec succès."
+    echo "--> Dev environment stopped cleanly."
 }
 trap cleanup EXIT INT TERM
 
-# 2. Démarrage MeshFS Daemon
-echo "--> [2/4] Démarrage de MeshFS Daemon (Port ${MESHFS_PORT})..."
+# 2. Start MeshFS Daemon
+echo "--> [2/4] Starting MeshFS Daemon (Port ${MESHFS_PORT})..."
 "${MESHFS_BIN}" daemon \
     --port "${MESHFS_PORT}" \
     --data-dir "${MESHFS_DATA}" \
@@ -64,8 +64,8 @@ echo "--> [2/4] Démarrage de MeshFS Daemon (Port ${MESHFS_PORT})..."
     --debug > "${DEV_DATA}/meshfs.log" 2>&1 &
 PIDS+=($!)
 
-# 3. Démarrage PMBS Daemon
-echo "--> [3/4] Démarrage de PMBS Daemon (Port ${PMBS_PORT})..."
+# 3. Start PMBS Daemon
+echo "--> [3/4] Starting PMBS Daemon (Port ${PMBS_PORT})..."
 "${PMBS_BIN}" daemon \
     --port "${PMBS_PORT}" \
     --data-dir "${PMBS_DATA}" \
@@ -73,8 +73,8 @@ echo "--> [3/4] Démarrage de PMBS Daemon (Port ${PMBS_PORT})..."
     --debug > "${DEV_DATA}/pmbs.log" 2>&1 &
 PIDS+=($!)
 
-# 4. Attente et vérification de la disponibilité
-echo "--> Vérification de la disponibilité des daemons..."
+# 4. Wait for daemon readiness
+echo "--> Checking daemon readiness..."
 READY=false
 for i in $(seq 1 30); do
     if [ -S "${MESHFS_SOCK}" ] && [ -S "${PMBS_SOCK}" ]; then
@@ -88,7 +88,7 @@ for i in $(seq 1 30); do
 done
 
 if [ "$READY" = false ]; then
-    echo "ERREUR: Les daemons n'ont pas démarré correctement. Logs :"
+    echo "ERROR: Daemons failed to start properly. Logs:"
     echo "--- MeshFS log ---"
     cat "${DEV_DATA}/meshfs.log"
     echo "--- PMBS log ---"
@@ -96,16 +96,16 @@ if [ "$READY" = false ]; then
     exit 1
 fi
 
-echo "  ✓ MeshFS Daemon en ligne (HTTP + Socket Unix)"
-echo "  ✓ PMBS Daemon en ligne (HTTP + Socket Unix)"
+echo "  ✓ MeshFS Daemon online (HTTP + Unix Socket)"
+echo "  ✓ PMBS Daemon online (HTTP + Unix Socket)"
 
-# Test rapide CLI podmesh-ctl
-echo "  ✓ Test de communication podmesh-ctl vers daemons..."
+# Quick podmesh-ctl CLI probe
+echo "  ✓ Probing daemons via podmesh-ctl..."
 "${CTL_BIN}" status --remote-url "http://127.0.0.1:8080" >/dev/null 2>&1 || true
 
-# 5. Démarrage Frontend Showcase
+# 5. Start Frontend Showcase
 if [ -d "${ROOT_DIR}/showcase" ]; then
-    echo "--> [4/4] Démarrage du serveur Frontend Showcase (Port ${VITE_PORT})..."
+    echo "--> [4/4] Starting Frontend Showcase dev server (Port ${VITE_PORT})..."
     cd "${ROOT_DIR}/showcase"
     if [ ! -d "node_modules" ] && [ -d "${ROOT_DIR}/../podmesh-manager/node_modules" ]; then
         ln -s "${ROOT_DIR}/../podmesh-manager/node_modules" ./node_modules
@@ -117,7 +117,7 @@ fi
 
 echo ""
 echo "=========================================================="
-echo "  TOUS LES COMPOSANTS SONT OPÉRATIONNELS EN MODE DEV !"
+echo "  ALL COMPONENTS ARE RUNNING IN DEV MODE!"
 echo "=========================================================="
 echo "  - MeshFS : curl http://127.0.0.1:${MESHFS_PORT}/api/v1/meshfs/status"
 echo "  - PMBS   : curl http://127.0.0.1:${PMBS_PORT}/api/v1/pmbs/status"
@@ -126,10 +126,10 @@ echo "  - Logs   : tail -f ${DEV_DATA}/*.log"
 echo "=========================================================="
 
 if [ "$CHECK_ONLY" = true ]; then
-    echo "Mode --check terminé avec succès. Arrêt des services..."
+    echo "--check mode completed. Stopping services..."
     exit 0
 fi
 
-echo "Appuyez sur [Ctrl+C] pour arrêter l'ensemble des services."
-# Attendre que l'utilisateur quitte
+echo "Press [Ctrl+C] to stop all services."
+# Wait until interrupted
 wait

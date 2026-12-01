@@ -45,7 +45,7 @@ export default function Home() {
       const snap = await api.podmesh.overview()
       setData(snap)
     } catch (err) {
-      showToast({ title: 'Erreur de chargement', description: err.message, variant: 'danger' })
+      showToast({ title: 'Load Error', description: err.message, variant: 'danger' })
     } finally {
       setLoading(false)
     }
@@ -62,12 +62,12 @@ export default function Home() {
     setDeploying(true)
     try {
       await api.podmesh.deployUniverse(newUniverse)
-      showToast({ title: 'Univers déployé', description: `Univers ${newUniverse.name || 'créé'} sur ${newUniverse.nodeId}`, variant: 'success' })
+      showToast({ title: 'Universe Deployed', description: `Universe ${newUniverse.name || 'created'} on ${newUniverse.nodeId}`, variant: 'success' })
       setDeployModalOpen(false)
       setNewUniverse({ name: '', image: 'docker.io/library/alpine:3.22', nodeId: 'site-a-node01', cpuCores: 1, memoryMb: 512, env: 'demo' })
       loadData()
     } catch (err) {
-      showToast({ title: 'Échec de déploiement', description: err.message, variant: 'danger' })
+      showToast({ title: 'Deployment Failed', description: err.message, variant: 'danger' })
     } finally {
       setDeploying(false)
     }
@@ -77,31 +77,31 @@ export default function Home() {
     if (!migrateModalRow) return
     try {
       await api.podmesh.migrateUniverse(migrateModalRow.id, targetMigrateNode)
-      showToast({ title: 'Migration réussie', description: `${migrateModalRow.id} relocalisé sur ${targetMigrateNode} (downtime 42ms)`, variant: 'success' })
+      showToast({ title: 'Live Migration Complete', description: `${migrateModalRow.id} relocated to ${targetMigrateNode} (42ms downtime)`, variant: 'success' })
       setMigrateModalRow(null)
       loadData()
     } catch (err) {
-      showToast({ title: 'Échec de migration', description: err.message, variant: 'danger' })
+      showToast({ title: 'Migration Failed', description: err.message, variant: 'danger' })
     }
   }
 
   async function handleLifecycle(id, action) {
     try {
       await api.podmesh.universeLifecycle(id, action)
-      showToast({ title: `Action ${action}`, description: `Action exécutée sur ${id}`, variant: 'success' })
+      showToast({ title: `Action ${action}`, description: `Action executed on ${id}`, variant: 'success' })
       loadData()
     } catch (err) {
-      showToast({ title: 'Erreur', description: err.message, variant: 'danger' })
+      showToast({ title: 'Error', description: err.message, variant: 'danger' })
     }
   }
 
   async function handleBackup(universeId) {
     try {
       await api.podmesh.createBackup({ universeId, site: 'site-a', immutable: true })
-      showToast({ title: 'PMBS Backup Créé', description: `Preuve Op 10 Boot-Restore validée en sandbox!`, variant: 'success' })
+      showToast({ title: 'PMBS Backup Created', description: `Op 10 Sandbox Boot-Restore proof verified!`, variant: 'success' })
       loadData()
     } catch (err) {
-      showToast({ title: 'Erreur backup', description: err.message, variant: 'danger' })
+      showToast({ title: 'Backup Error', description: err.message, variant: 'danger' })
     }
   }
 
@@ -138,7 +138,7 @@ export default function Home() {
             </span>
           </div>
           <p className="mt-1 text-xs text-fg-muted sm:text-sm">
-            Fédération HA site-a & site-b • Quorum Ed25519 (Époque {dc.epoch}) • Manager Actif : <span className="font-mono text-fg">{dc.activeManagerHost}</span>
+            HA Federation site-a & site-b • Ed25519 Quorum (Epoch {dc.epoch}) • Active Manager: <span className="font-mono text-fg">{dc.activeManagerHost}</span>
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -160,7 +160,7 @@ export default function Home() {
             onClick={() => setDeployModalOpen(true)}
             className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-accent-fg shadow-sm hover:opacity-90"
           >
-            <Plus size={15} /> Déployer Univers
+            <Plus size={15} /> Deploy Universe
           </button>
         </div>
       </div>
@@ -186,7 +186,7 @@ export default function Home() {
             <div className="mt-3 flex items-center justify-between text-xs border-t border-line/60 pt-2">
               <span className="font-mono text-fg-muted">Quorum: {s.quorumStatus}</span>
               <span className="text-[11px] text-accent font-semibold">
-                {selectedSite === s.id ? 'Filtre actif ✓' : 'Cliquer pour filtrer'}
+                {selectedSite === s.id ? 'Filter active ✓' : 'Click to filter'}
               </span>
             </div>
           </div>
@@ -199,14 +199,14 @@ export default function Home() {
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-fg-faint">
             <Cpu size={14} className="text-sky-500" /> CPU Totaux
           </p>
-          <p className="mt-2 text-2xl font-black text-fg">{totalCores} <span className="text-xs font-normal text-fg-muted">Cœurs</span></p>
+          <p className="mt-2 text-2xl font-black text-fg">{totalCores} <span className="text-xs font-normal text-fg-muted">Cores</span></p>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
             <div className="h-full bg-sky-500" style={{ width: '18%' }} />
           </div>
         </div>
         <div className="rounded-xl border border-line bg-surface p-4">
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-fg-faint">
-            <Activity size={14} className="text-emerald-500" /> Mémoire RAM
+            <Activity size={14} className="text-emerald-500" /> RAM Memory
           </p>
           <p className="mt-2 text-2xl font-black text-fg">{usedRamGb} / {totalRamGb} <span className="text-xs font-normal text-fg-muted">GiB</span></p>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
@@ -215,7 +215,7 @@ export default function Home() {
         </div>
         <div className="rounded-xl border border-line bg-surface p-4">
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-fg-faint">
-            <HardDrive size={14} className="text-amber-500" /> Stockage Pools
+            <HardDrive size={14} className="text-amber-500" /> Storage Pools
           </p>
           <p className="mt-2 text-2xl font-black text-fg">{totalDiskGb} <span className="text-xs font-normal text-fg-muted">GiB Total</span></p>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
@@ -226,20 +226,20 @@ export default function Home() {
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-fg-faint">
             <Shield size={14} className="text-indigo-500" /> Sceau Survie Op 10
           </p>
-          <p className="mt-2 text-2xl font-black text-emerald-500">100% <span className="text-xs font-normal text-fg-muted">Qualifié HA</span></p>
+          <p className="mt-2 text-2xl font-black text-emerald-500">100% <span className="text-xs font-normal text-fg-muted">HA Qualified</span></p>
           <p className="mt-2 text-[10px] text-fg-muted">Preuve Boot-Restore 1.1s</p>
         </div>
       </div>
 
-      {/* Nodes Overview (Strate 0) */}
+      {/* Nodes Overview (Stratum 0) */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-fg flex items-center gap-2">
-            <Server size={18} /> Nœuds de la Fédération ({filteredNodes.length})
+            <Server size={18} /> Federation Nodes ({filteredNodes.length})
           </h2>
           {selectedSite !== 'all' && (
             <button onClick={() => setSelectedSite('all')} className="text-xs text-accent hover:underline">
-              Afficher tous les sites
+              Show all sites
             </button>
           )}
         </div>
@@ -255,7 +255,7 @@ export default function Home() {
               </div>
               <div className="mt-3 space-y-1.5 text-xs">
                 <div className="flex justify-between text-fg-muted">
-                  <span>Rôle:</span>
+                  <span>Role:</span>
                   <span className="font-semibold text-fg">{node.role}</span>
                 </div>
                 <div className="flex justify-between text-fg-muted">
@@ -265,7 +265,7 @@ export default function Home() {
                 <div className="flex justify-between text-fg-muted">
                   <span>PodMesh Runtime:</span>
                   <span className={node.hasPodmeshRuntime ? 'text-emerald-500 font-medium' : 'text-amber-500'}>
-                    {node.hasPodmeshRuntime ? 'Installé' : 'Sans PodMesh (PMBS/MeshFS)'}
+                    {node.hasPodmeshRuntime ? 'Installed' : 'Standalone (PMBS/MeshFS)'}
                   </span>
                 </div>
               </div>
@@ -277,14 +277,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Universes Management Table (Strate 0 Underneath + Strate 1 Ledger) */}
+      {/* Universes Management Table (Stratum 0 Underneath + Stratum 1 Ledger) */}
       <section className="space-y-3">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <h2 className="text-base font-bold text-fg flex items-center gap-2">
-            <Layers size={18} /> Univers Actifs & Instances Clients ({filteredUniverses.length})
+            <Layers size={18} /> Active Universes & Client Instances ({filteredUniverses.length})
           </h2>
           <div className="text-xs text-fg-muted">
-            Juridiction Strate 0 (Host Direct) & Strate 1 (Ledger Gouverneur)
+            Stratum 0 Jurisdiction (Direct Host) & Stratum 1 (Governor Ledger)
           </div>
         </div>
 
@@ -294,8 +294,8 @@ export default function Home() {
               <tr>
                 <th className="px-4 py-3">Univers / ID</th>
                 <th className="px-3 py-3">Compte / Client</th>
-                <th className="px-3 py-3">Nœud Hôte</th>
-                <th className="px-3 py-3">État Canonique</th>
+                <th className="px-3 py-3">Host Node</th>
+                <th className="px-3 py-3">Canonical State</th>
                 <th className="px-3 py-3">Sceau Op 10</th>
                 <th className="px-3 py-3 text-right">Actions</th>
               </tr>
@@ -333,11 +333,11 @@ export default function Home() {
                   <td className="px-3 py-3">
                     {u.survivalSeal?.verified ? (
                       <span className="inline-flex items-center gap-1 text-emerald-500 font-semibold text-[11px]">
-                        <CheckCircle2 size={13} /> Sceau Validé ({u.survivalSeal.backupSite})
+                        <CheckCircle2 size={13} /> Seal Verified ({u.survivalSeal.backupSite})
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-amber-500 text-[11px]">
-                        <AlertTriangle size={13} /> Non scellé
+                        <AlertTriangle size={13} /> Unsealed
                       </span>
                     )}
                   </td>
@@ -346,7 +346,7 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => handleLifecycle(u.id, u.state === 'PURRING' ? 'restart' : 'start')}
-                        title="Redémarrer / Start"
+                        title="Start / Restart"
                         className="rounded p-1 text-fg-muted hover:bg-surface-2 hover:text-fg"
                       >
                         <Play size={13} />
@@ -354,7 +354,7 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => setMigrateModalRow(u)}
-                        title="Relocaliser à chaud (Live Migration)"
+                        title="Live Relocate (42ms Migration)"
                         className="rounded p-1 text-sky-500 hover:bg-sky-500/10"
                       >
                         <ArrowRightLeft size={13} />
@@ -362,7 +362,7 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => handleBackup(u.id)}
-                        title="Créer Backup PMBS + Op 10 Proof"
+                        title="Create PMBS Backup + Op 10 Proof"
                         className="rounded p-1 text-emerald-500 hover:bg-emerald-500/10"
                       >
                         <Shield size={13} />
@@ -370,7 +370,7 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => handleLifecycle(u.id, 'stop')}
-                        title="Arrêt"
+                        title="Stop"
                         className="rounded p-1 text-danger hover:bg-danger-soft"
                       >
                         <Square size={13} />
@@ -384,13 +384,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Modal Déploiement d'Univers */}
+      {/* Deploy Universe Modal */}
       {deployModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
           <div className="w-full max-w-lg rounded-2xl border border-line bg-surface p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-fg">Déployer un Univers (Strate 0)</h3>
+            <h3 className="text-lg font-bold text-fg">Deploy a Universe (Stratum 0)</h3>
             <p className="mt-1 text-xs text-fg-muted">
-              Déploiement direct souverain avec isolation Cgroups v2 et userns-v1.
+              Direct sovereign deployment with cgroups v2 and userns-v1 isolation.
             </p>
             <form onSubmit={handleDeploy} className="mt-4 space-y-3 text-xs">
               <div>
@@ -406,7 +406,7 @@ export default function Home() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-fg mb-1">Nœud de Destination</label>
+                  <label className="block font-semibold text-fg mb-1">Target Node</label>
                   <Select
                     value={newUniverse.nodeId}
                     onChange={(val) => setNewUniverse({ ...newUniverse, nodeId: val })}
@@ -420,7 +420,7 @@ export default function Home() {
                     onChange={(val) => setNewUniverse({ ...newUniverse, env: val })}
                     options={[
                       { value: 'demo', label: 'Demo / Qualification' },
-                      { value: 'prod', label: 'Production Scellée' },
+                      { value: 'prod', label: 'Sealed Production' },
                       { value: 'test', label: 'Test' },
                     ]}
                   />
@@ -437,7 +437,7 @@ export default function Home() {
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-fg mb-1">Cœurs CPU</label>
+                  <label className="block font-semibold text-fg mb-1">CPU Cores</label>
                   <input
                     type="number"
                     value={newUniverse.cpuCores}
@@ -462,14 +462,14 @@ export default function Home() {
                   onClick={() => setDeployModalOpen(false)}
                   className="rounded-lg border border-line px-4 py-2 font-medium text-fg hover:bg-surface-2"
                 >
-                  Annuler
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={deploying}
                   className="rounded-lg bg-accent px-4 py-2 font-bold text-accent-fg shadow-sm hover:opacity-90 disabled:opacity-50"
                 >
-                  {deploying ? 'Déploiement en cours…' : 'Lancer le déploiement'}
+                  {deploying ? 'Deploying…' : 'Launch Deployment'}
                 </button>
               </div>
             </form>
@@ -477,19 +477,19 @@ export default function Home() {
         </div>
       )}
 
-      {/* Modal Relocalisation à chaud (Live Migration) */}
+      {/* Live Relocation Modal */}
       {migrateModalRow && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
           <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-2xl">
             <h3 className="text-lg font-bold text-fg flex items-center gap-2">
-              <ArrowRightLeft className="text-sky-500" size={20} /> Relocalisation à chaud
+              <ArrowRightLeft className="text-sky-500" size={20} /> Live Relocation
             </h3>
             <p className="mt-1 text-xs text-fg-muted">
-              Déplacement en direct de <span className="font-mono text-fg font-semibold">{migrateModalRow.id}</span> sans interruption de service (Btrfs send/receive delta 42ms).
+              Live relocation of <span className="font-mono text-fg font-semibold">{migrateModalRow.id}</span> without service interruption (42ms Btrfs send/receive delta).
             </p>
             <div className="mt-4 space-y-3 text-xs">
               <div>
-                <label className="block font-semibold text-fg mb-1">Nœud Hôte Actuel</label>
+                <label className="block font-semibold text-fg mb-1">Host Node Actuel</label>
                 <input
                   type="text"
                   disabled
@@ -498,7 +498,7 @@ export default function Home() {
                 />
               </div>
               <div>
-                <label className="block font-semibold text-fg mb-1">Nœud de Destination (Cible)</label>
+                <label className="block font-semibold text-fg mb-1">Target Node (Cible)</label>
                 <Select
                   value={targetMigrateNode}
                   onChange={(val) => setTargetMigrateNode(val)}
@@ -516,7 +516,7 @@ export default function Home() {
                   onClick={() => setMigrateModalRow(null)}
                   className="rounded-lg border border-line px-4 py-2 font-medium text-fg hover:bg-surface-2"
                 >
-                  Annuler
+                  Cancel
                 </button>
                 <button
                   type="button"

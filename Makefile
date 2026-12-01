@@ -2,23 +2,23 @@
 
 all: check
 
-# Mode Développement : Lance MeshFS, PMBS et le Showcase en local isolé
+# Development Mode: Launch MeshFS, PMBS, and the Showcase locally in isolation
 dev:
 	@bash scripts/dev.sh
 
-# Mode Dev Auto-Check : Teste le démarrage et l'arrêt propre sans intervention
+# Dev Auto-Check Mode: Verify clean startup and shutdown without manual intervention
 dev-check:
 	@bash scripts/dev.sh --check
 
-# Mode Production : Compile en release LTO, génère tous les paquets Debian (.deb) et bundle web
+# Production Mode: Build LTO release binaries, generate all Debian (.deb) packages, and build web bundle
 prod:
 	@bash scripts/prod.sh
 
-# Génère l'ensemble des paquets Debian
+# Build all Debian packages
 packages:
 	@bash packaging/build-all-debs.sh
 
-# Génère les 2 repositories Debian APT (Canal DEV et Canal PROD)
+# Generate both Debian APT repositories (DEV channel and PROD channel)
 apt-all:
 	@bash packaging/generate-apt-repos.sh all
 
@@ -28,19 +28,19 @@ apt-dev:
 apt-prod:
 	@bash packaging/generate-apt-repos.sh prod
 
-# Exécute l'ensemble des tests unitaires du workspace Rust
+# Run all Rust workspace unit tests
 test:
 	@cargo test --workspace
 
-# Vérification rapide de syntaxe et types
+# Fast syntax and type check
 check:
 	@cargo check --workspace
 
-# Audit de santé des services (HTTP + Sockets)
+# Service health audit (HTTP + Unix sockets)
 health:
 	@bash scripts/healthcheck.sh
 
-# Nettoyage des binaires et artefacts
+# Clean build binaries and artifacts
 clean:
 	@cargo clean
 	@rm -rf data/dev/* dist/*

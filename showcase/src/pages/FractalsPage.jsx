@@ -38,7 +38,7 @@ export default function FractalsPage() {
       const res = await api.podmesh.fractals()
       setData(res)
     } catch (err) {
-      showToast({ title: 'Erreur Fractales', description: err.message, variant: 'danger' })
+      showToast({ title: 'Fractals Error', description: err.message, variant: 'danger' })
     } finally {
       setLoading(false)
     }
@@ -64,11 +64,11 @@ export default function FractalsPage() {
         },
       }
       const res = await api.podmesh.desireRow(payload)
-      showToast({ title: 'Intention DESIRED écrite', description: `Ligne de ledger ${res.row.id} créée`, variant: 'success' })
+      showToast({ title: 'DESIRED Intent Recorded', description: `Ledger row ${res.row.id} created`, variant: 'success' })
       setDesireModalOpen(false)
       loadData()
     } catch (err) {
-      showToast({ title: 'Échec DESIRED', description: err.message, variant: 'danger' })
+      showToast({ title: 'DESIRED Write Failed', description: err.message, variant: 'danger' })
     }
   }
 
@@ -77,10 +77,10 @@ export default function FractalsPage() {
     try {
       const res = await api.podmesh.runSpecializerCycle({ host: 'site-a-node01' })
       setCycleResult(res)
-      showToast({ title: 'Cycle Maker Exécuté', description: `${res.results?.length || 0} univers réconciliés et spécialisés!`, variant: 'success' })
+      showToast({ title: 'Maker Cycle Completed', description: `${res.results?.length || 0} universes reconciled and specialized!`, variant: 'success' })
       loadData()
     } catch (err) {
-      showToast({ title: 'Échec Cycle', description: err.message, variant: 'danger' })
+      showToast({ title: 'Cycle Failed', description: err.message, variant: 'danger' })
     } finally {
       setRunningCycle(false)
     }
@@ -107,7 +107,7 @@ export default function FractalsPage() {
             <Layers className="text-accent" size={24} /> Gouverneurs de Fractales & Makers SHAPER OS v1.15
           </h1>
           <p className="mt-1 text-xs text-fg-muted">
-            Strate 1 : Gouvernance applicative par écriture dans le Ledger privé MariaDB • Strate 2 : Exécution outbound par les Makers
+            Stratum 1: Governance by writing in private MariaDB Ledger • Stratum 2: Outbound execution by Makers
           </p>
         </div>
 
@@ -118,14 +118,14 @@ export default function FractalsPage() {
             disabled={runningCycle}
             className="flex items-center gap-1.5 rounded-lg border border-accent bg-accent/10 px-3 py-1.5 text-xs font-bold text-accent hover:bg-accent/20"
           >
-            <Play size={14} /> {runningCycle ? 'Cycle en cours…' : 'Déclencher Cycle Maker'}
+            <Play size={14} /> {runningCycle ? 'Running cycle…' : 'Trigger Maker Cycle'}
           </button>
           <button
             type="button"
             onClick={() => setDesireModalOpen(true)}
             className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-accent-fg shadow-sm hover:opacity-90"
           >
-            <Plus size={15} /> Écrire Intention DESIRED
+            <Plus size={15} /> Write DESIRED Intent
           </button>
         </div>
       </div>
@@ -135,7 +135,7 @@ export default function FractalsPage() {
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs">
           <div className="flex items-center justify-between">
             <span className="font-bold text-emerald-400 flex items-center gap-1.5">
-              <CheckCircle2 size={16} /> Résultat du Cycle Spécialiseur Maker (host: {cycleResult.host})
+              <CheckCircle2 size={16} /> Maker Specializer Cycle Result (host: {cycleResult.host})
             </span>
             <span className="font-mono text-emerald-400">polled: {cycleResult.polledWorkCount}</span>
           </div>
@@ -145,10 +145,10 @@ export default function FractalsPage() {
         </div>
       )}
 
-      {/* Strate 1: Fractal Governors List */}
+      {/* Stratum 1: Fractal Governors List */}
       <section className="space-y-3">
         <h2 className="text-base font-bold text-fg flex items-center gap-2">
-          <Database size={18} className="text-sky-400" /> Gouverneurs SaaS Actifs (Strate 1)
+          <Database size={18} className="text-sky-400" /> Active SaaS Governors (Stratum 1)
         </h2>
         <div className="grid gap-4 md:grid-cols-2">
           {governors.map((gov) => (
@@ -164,15 +164,15 @@ export default function FractalsPage() {
               </div>
               <div className="mt-3 space-y-1.5 text-xs">
                 <div className="flex justify-between text-fg-muted">
-                  <span>Ledger Dédié:</span>
+                  <span>Dedicated Ledger:</span>
                   <span className="font-mono text-fg">{gov.ledgerDb}</span>
                 </div>
                 <div className="flex justify-between text-fg-muted">
-                  <span>Nœud d'Hébergement:</span>
+                  <span>Host Node:</span>
                   <span className="font-mono text-fg">{gov.nodeId} ({gov.site})</span>
                 </div>
                 <div className="flex justify-between text-fg-muted">
-                  <span>Makers Enrôlés:</span>
+                  <span>Enrolled Makers:</span>
                   <span className="font-mono text-fg">{(gov.enrolledMakers || []).join(', ')}</span>
                 </div>
               </div>
@@ -181,10 +181,10 @@ export default function FractalsPage() {
         </div>
       </section>
 
-      {/* Strate 2: Enrolled Makers */}
+      {/* Stratum 2: Enrolled Makers */}
       <section className="space-y-3">
         <h2 className="text-base font-bold text-fg flex items-center gap-2">
-          <Terminal size={18} className="text-indigo-400" /> Makers Enrôlés (Strate 2 — Outbound Polling)
+          <Terminal size={18} className="text-indigo-400" /> Enrolled Makers (Stratum 2 — Outbound Polling)
         </h2>
         <div className="grid gap-3 md:grid-cols-2">
           {makers.map((mk) => (
@@ -195,12 +195,12 @@ export default function FractalsPage() {
                   <h3 className="font-mono text-sm font-bold text-fg">{mk.host}</h3>
                 </div>
                 <span className="rounded bg-indigo-500/10 px-2 py-0.5 font-mono text-[11px] text-indigo-400">
-                  {mk.lanes} lanes parallèles
+                  {mk.lanes} parallel lanes
                 </span>
               </div>
               <p className="mt-1 text-xs text-fg-muted">Site {mk.site} • Version {mk.version}</p>
               <div className="mt-3">
-                <p className="text-[11px] font-semibold text-fg-muted">Digests SHA-256 Vérifiés sur l'Hôte :</p>
+                <p className="text-[11px] font-semibold text-fg-muted">Host-Verified SHA-256 Digests:</p>
                 <div className="mt-1 space-y-1">
                   {(mk.inventoryDigests || []).map((dig) => (
                     <div key={dig} className="font-mono text-[10px] text-fg-muted bg-surface-2 p-1 rounded truncate">
@@ -217,7 +217,7 @@ export default function FractalsPage() {
       {/* Desired-State Ledger Rows Table */}
       <section className="space-y-3">
         <h2 className="text-base font-bold text-fg flex items-center gap-2">
-          <Clock size={18} className="text-accent" /> Registre d'État Désiré (Ledger Rows)
+          <Clock size={18} className="text-accent" /> Desired-State Ledger Rows
         </h2>
         <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-sm">
           <table className="w-full text-left text-xs">
@@ -227,8 +227,8 @@ export default function FractalsPage() {
                 <th className="px-3 py-3">Gouverneur</th>
                 <th className="px-3 py-3">Compte / Client</th>
                 <th className="px-3 py-3">Machine Cible</th>
-                <th className="px-3 py-3">État Ledger</th>
-                <th className="px-3 py-3">Dernier Événement</th>
+                <th className="px-3 py-3">Ledger State</th>
+                <th className="px-3 py-3">Last Event</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line/60">
@@ -264,13 +264,13 @@ export default function FractalsPage() {
         </div>
       </section>
 
-      {/* Modal Écriture Intention DESIRED */}
+      {/* Write DESIRED Intent Modal */}
       {desireModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
           <div className="w-full max-w-lg rounded-2xl border border-line bg-surface p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-fg">Écrire une intention DESIRED dans le Ledger</h3>
+            <h3 className="text-lg font-bold text-fg">Write a DESIRED Intent to the Ledger</h3>
             <p className="mt-1 text-xs text-fg-muted">
-              Le Gouverneur inscrit l'intention. Le Maker spécialisera l'univers lors de son prochain cycle de polling.
+              The Governor records the desired state; the enrolled Maker specializes the universe on its next outbound poll.
             </p>
             <form onSubmit={handleDesireSubmit} className="mt-4 space-y-3 text-xs">
               <div>
@@ -294,7 +294,7 @@ export default function FractalsPage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-fg mb-1">Classe de Spécialisation</label>
+                  <label className="block font-semibold text-fg mb-1">Specialization Class</label>
                   <input
                     type="text"
                     value={newDesire.klass}
@@ -303,7 +303,7 @@ export default function FractalsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-fg mb-1">Machine d'Exécution</label>
+                  <label className="block font-semibold text-fg mb-1">Target Execution Host</label>
                   <Select
                     value={newDesire.machine}
                     onChange={(val) => setNewDesire({ ...newDesire, machine: val })}
@@ -342,13 +342,13 @@ export default function FractalsPage() {
                   onClick={() => setDesireModalOpen(false)}
                   className="rounded-lg border border-line px-4 py-2 font-medium text-fg hover:bg-surface-2"
                 >
-                  Annuler
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   className="rounded-lg bg-accent px-4 py-2 font-bold text-accent-fg shadow-sm hover:opacity-90"
                 >
-                  Écrire dans le Ledger MariaDB
+                  Commit to MariaDB Ledger
                 </button>
               </div>
             </form>

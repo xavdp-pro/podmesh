@@ -193,7 +193,7 @@ async fn list_snapshots_handler(
         None => {
             return (
                 StatusCode::NOT_FOUND,
-                Json(serde_json::json!({ "ok": false, "error": "Datastore introuvable" })),
+                Json(serde_json::json!({ "ok": false, "error": "Datastore not found" })),
             )
                 .into_response()
         }
@@ -240,7 +240,7 @@ async fn save_snapshot_handler(
         None => {
             return (
                 StatusCode::NOT_FOUND,
-                Json(serde_json::json!({ "ok": false, "error": "Datastore introuvable" })),
+                Json(serde_json::json!({ "ok": false, "error": "Datastore not found" })),
             )
                 .into_response()
         }
@@ -281,7 +281,7 @@ async fn get_chunk_handler(
         None => {
             return (
                 StatusCode::NOT_FOUND,
-                Json(serde_json::json!({ "ok": false, "error": "Datastore introuvable" })),
+                Json(serde_json::json!({ "ok": false, "error": "Datastore not found" })),
             )
                 .into_response()
         }
@@ -317,7 +317,7 @@ async fn upload_chunk_handler(
         None => {
             return (
                 StatusCode::NOT_FOUND,
-                Json(serde_json::json!({ "ok": false, "error": "Datastore introuvable" })),
+                Json(serde_json::json!({ "ok": false, "error": "Datastore not found" })),
             )
                 .into_response()
         }
@@ -348,7 +348,7 @@ async fn verify_datastore_handler(
         None => {
             return (
                 StatusCode::NOT_FOUND,
-                Json(serde_json::json!({ "ok": false, "error": "Datastore introuvable" })),
+                Json(serde_json::json!({ "ok": false, "error": "Datastore not found" })),
             )
                 .into_response()
         }

@@ -50,13 +50,13 @@ async fn main() -> ExitCode {
                 data_dir = %d.data_dir.display(),
                 socket = %d.socket.display(),
                 port = d.port,
-                concat!("Démarrage du démon MeshFS Pure Rust v", env!("CARGO_PKG_VERSION"))
+                concat!("Starting MeshFS Pure Rust daemon v", env!("CARGO_PKG_VERSION"))
             );
 
             let engine = match MeshFSEngine::new(&d.data_dir, &d.cluster, d.port).await {
                 Ok(eng) => eng,
                 Err(e) => {
-                    error!("Erreur initialisation moteur: {}", e);
+                    error!("Engine initialization error: {}", e);
                     return ExitCode::FAILURE;
                 }
             };
@@ -85,16 +85,16 @@ async fn main() -> ExitCode {
 
             // Start local Unix Domain Socket listener for zero-latency control
             if let Err(e) = start_control_socket(engine.clone(), d.socket.clone()).await {
-                error!(path = %d.socket.display(), "Impossible d'initialiser le socket Unix de contrôle: {}", e);
+                error!(path = %d.socket.display(), "Failed to initialize Unix control socket: {}", e);
             } else {
-                info!(socket = %d.socket.display(), "Socket de contrôle local IPC actif");
+                info!(socket = %d.socket.display(), "Local IPC control socket active");
             }
 
             // Start native Podman/Docker Volume Plugin listener (`/run/docker/plugins/meshfs.sock`)
             if let Err(e) = start_docker_volume_plugin(engine.clone(), d.plugin_socket.clone()).await {
-                error!(path = %d.plugin_socket.display(), "Impossible d'initialiser le plugin volume Podman/Docker: {}", e);
+                error!(path = %d.plugin_socket.display(), "Failed to initialize Podman/Docker volume plugin: {}", e);
             } else {
-                info!(socket = %d.plugin_socket.display(), "Plugin volume Podman/Docker (`--driver meshfs`) actif");
+                info!(socket = %d.plugin_socket.display(), "Podman/Docker volume plugin (`--driver meshfs`) active");
             }
 
             let app = create_router(engine);
@@ -102,15 +102,15 @@ async fn main() -> ExitCode {
             let listener = match tokio::net::TcpListener::bind(&addr).await {
                 Ok(l) => l,
                 Err(e) => {
-                    error!("Impossible d'écouter sur {}: {}", addr, e);
+                    error!("Failed to bind on {}: {}", addr, e);
                     return ExitCode::FAILURE;
                 }
             };
 
-            info!(address = %addr, "Écoute active sur HTTP (Compatible Proxmox VE Plugin sur /api/v1/meshfs/*)");
+            info!(address = %addr, "Listening on HTTP (Proxmox VE Plugin compatible at /api/v1/meshfs/*)");
 
             if let Err(e) = axum::serve(listener, app).await {
-                error!("Erreur serveur HTTP: {}", e);
+                error!("HTTP server error: {}", e);
                 return ExitCode::FAILURE;
             }
         }
@@ -123,7 +123,7 @@ async fn main() -> ExitCode {
                         return ExitCode::SUCCESS;
                     }
                     Err(e) => {
-                        error!("Erreur socket Unix ({}): {}", sock.display(), e);
+                        error!("Unix socket error ({}): {}", sock.display(), e);
                     }
                 }
             }
@@ -137,11 +137,11 @@ async fn main() -> ExitCode {
                         println!("{{\"status\":\"pong\",\"remote\":\"{}\"}}", url);
                         return ExitCode::SUCCESS;
                     }
-                    eprintln!("Erreur statut distant: {}", resp.status());
+                    eprintln!("Remote status error: {}", resp.status());
                     return ExitCode::FAILURE;
                 }
                 Err(e) => {
-                    eprintln!("Erreur connexion HTTP: {}", e);
+                    eprintln!("HTTP connection error: {}", e);
                     return ExitCode::FAILURE;
                 }
             }
@@ -159,7 +159,7 @@ async fn main() -> ExitCode {
                         return ExitCode::SUCCESS;
                     }
                     Err(e) => {
-                        error!("Erreur socket Unix ({}): {}", sock.display(), e);
+                        error!("Unix socket error ({}): {}", sock.display(), e);
                     }
                 }
             }
@@ -179,12 +179,12 @@ async fn main() -> ExitCode {
                 Ok(resp) => match resp.text().await {
                     Ok(body) => println!("{}", body),
                     Err(e) => {
-                        eprintln!("Erreur lecture réponse: {}", e);
+                        eprintln!("Response read error: {}", e);
                         return ExitCode::FAILURE;
                     }
                 },
                 Err(e) => {
-                    eprintln!("Erreur inspection HTTP: {}", e);
+                    eprintln!("HTTP inspection error: {}", e);
                     return ExitCode::FAILURE;
                 }
             }
@@ -198,7 +198,7 @@ async fn main() -> ExitCode {
                         return ExitCode::SUCCESS;
                     }
                     Err(e) => {
-                        error!("Erreur socket Unix ({}): {}", sock.display(), e);
+                        error!("Unix socket error ({}): {}", sock.display(), e);
                     }
                 }
             }
@@ -210,12 +210,12 @@ async fn main() -> ExitCode {
                 Ok(resp) => match resp.text().await {
                     Ok(body) => println!("{}", body),
                     Err(e) => {
-                        eprintln!("Erreur lecture réponse: {}", e);
+                        eprintln!("Response read error: {}", e);
                         return ExitCode::FAILURE;
                     }
                 },
                 Err(e) => {
-                    eprintln!("Erreur connexion MeshFS ({}): {}", url, e);
+                    eprintln!("MeshFS connection error ({}): {}", url, e);
                     return ExitCode::FAILURE;
                 }
             }
@@ -236,12 +236,12 @@ async fn main() -> ExitCode {
                 Ok(resp) => match resp.text().await {
                     Ok(body) => println!("{}", body),
                     Err(e) => {
-                        eprintln!("Erreur lecture réponse: {}", e);
+                        eprintln!("Response read error: {}", e);
                         return ExitCode::FAILURE;
                     }
                 },
                 Err(e) => {
-                    eprintln!("Erreur communication join ({}): {}", url, e);
+                    eprintln!("Join communication error ({}): {}", url, e);
                     return ExitCode::FAILURE;
                 }
             }
@@ -262,12 +262,12 @@ async fn main() -> ExitCode {
                 Ok(resp) => match resp.text().await {
                     Ok(body) => println!("{}", body),
                     Err(e) => {
-                        eprintln!("Erreur lecture réponse: {}", e);
+                        eprintln!("Response read error: {}", e);
                         return ExitCode::FAILURE;
                     }
                 },
                 Err(e) => {
-                    eprintln!("Erreur création snapshot ({}): {}", url, e);
+                    eprintln!("Snapshot creation error ({}): {}", url, e);
                     return ExitCode::FAILURE;
                 }
             }
@@ -281,12 +281,12 @@ async fn main() -> ExitCode {
                     Ok(resp) => match resp.text().await {
                         Ok(body) => println!("{}", body),
                         Err(e) => {
-                            eprintln!("Erreur lecture: {}", e);
+                            eprintln!("Read error: {}", e);
                             return ExitCode::FAILURE;
                         }
                     },
                     Err(e) => {
-                        eprintln!("Erreur volumes ({}): {}", url, e);
+                        eprintln!("Volumes query error ({}): {}", url, e);
                         return ExitCode::FAILURE;
                     }
                 }
@@ -299,12 +299,12 @@ async fn main() -> ExitCode {
                     Ok(resp) => match resp.text().await {
                         Ok(body) => println!("{}", body),
                         Err(e) => {
-                            eprintln!("Erreur: {}", e);
+                            eprintln!("Error: {}", e);
                             return ExitCode::FAILURE;
                         }
                     },
                     Err(e) => {
-                        eprintln!("Erreur création volume: {}", e);
+                        eprintln!("Volume creation error: {}", e);
                         return ExitCode::FAILURE;
                     }
                 }
@@ -442,7 +442,7 @@ async fn main() -> ExitCode {
                         return ExitCode::SUCCESS;
                     }
                     Err(e) => {
-                        error!("Erreur socket Unix ({}): {}", sock.display(), e);
+                        error!("Unix socket error ({}): {}", sock.display(), e);
                     }
                 }
             }
@@ -463,12 +463,12 @@ async fn main() -> ExitCode {
                         return ExitCode::SUCCESS;
                     }
                     Err(e) => {
-                        eprintln!("Erreur lecture réponse GC: {}", e);
+                        eprintln!("GC response read error: {}", e);
                         return ExitCode::FAILURE;
                     }
                 },
                 Err(e) => {
-                    eprintln!("Erreur appel GC HTTP: {}", e);
+                    eprintln!("GC HTTP request error: {}", e);
                     return ExitCode::FAILURE;
                 }
             }
@@ -491,12 +491,12 @@ async fn main() -> ExitCode {
                             return ExitCode::SUCCESS;
                         }
                         Err(e) => {
-                            eprintln!("Erreur socket Unix: {}", e);
+                            eprintln!("Unix socket error: {}", e);
                             return ExitCode::FAILURE;
                         }
                     }
                 } else {
-                    eprintln!("Socket Unix introuvable (/var/lib/meshfs/meshfs.sock)");
+                    eprintln!("Unix socket not found (/var/lib/meshfs/meshfs.sock)");
                     return ExitCode::FAILURE;
                 }
             }
@@ -512,12 +512,12 @@ async fn main() -> ExitCode {
                             return ExitCode::SUCCESS;
                         }
                         Err(e) => {
-                            eprintln!("Erreur socket Unix: {}", e);
+                            eprintln!("Unix socket error: {}", e);
                             return ExitCode::FAILURE;
                         }
                     }
                 } else {
-                    eprintln!("Socket Unix introuvable (/var/lib/meshfs/meshfs.sock)");
+                    eprintln!("Unix socket not found (/var/lib/meshfs/meshfs.sock)");
                     return ExitCode::FAILURE;
                 }
             }

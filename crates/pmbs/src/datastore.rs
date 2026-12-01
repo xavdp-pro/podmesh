@@ -404,7 +404,7 @@ impl Datastore {
         if !target_file.exists() {
             return Err(io::Error::new(
                 io::ErrorKind::NotFound,
-                format!("Chunk introuvable: {}", chunk_id),
+                format!("Chunk not found: {}", chunk_id),
             ));
         }
 
@@ -465,7 +465,7 @@ impl Datastore {
             }
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
-                format!("Bit-rot détecté sur {}: attendu={}, réel={}", chunk_id, expected, actual),
+                format!("Bit-rot detected on {}: expected={}, actual={}", chunk_id, expected, actual),
             ));
         };
 
@@ -473,7 +473,7 @@ impl Datastore {
             let actual = blake3_digest(&plaintext);
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
-                format!("Bit-rot détecté sur {}: attendu={}, réel={}", chunk_id, expected, actual),
+                format!("Bit-rot detected on {}: expected={}, actual={}", chunk_id, expected, actual),
             ));
         }
 

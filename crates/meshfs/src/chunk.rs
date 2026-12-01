@@ -203,7 +203,7 @@ impl ChunkStore {
             }
             return Err(io::Error::new(
                 io::ErrorKind::NotFound,
-                format!("Chunk introuvable sur MeshFS: {}", chunk_id),
+                format!("Chunk not found on MeshFS: {}", chunk_id),
             ));
         }
 
@@ -230,7 +230,7 @@ impl ChunkStore {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
                 format!(
-                    "Corruption détectée (bit-rot) sur {}: attendu={}, réel={}",
+                    "Bit-rot corruption detected on {}: expected={}, actual={}",
                     chunk_id, expected, actual
                 ),
             ));

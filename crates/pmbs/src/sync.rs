@@ -42,10 +42,10 @@ pub async fn sync_from_remote(
         .get(&list_url)
         .send()
         .await
-        .map_err(|e| format!("Connexion impossible au PMBS distant: {}", e))?;
+        .map_err(|e| format!("Failed to connect to remote PMBS: {}", e))?;
 
     if !resp.status().is_success() {
-        return Err(format!("Erreur distante HTTP {}", resp.status()));
+        return Err(format!("Remote HTTP error {}", resp.status()));
     }
 
     #[derive(Deserialize)]
@@ -56,7 +56,7 @@ pub async fn sync_from_remote(
     let remote_data = resp
         .json::<RemoteSnapshotsResp>()
         .await
-        .map_err(|e| format!("Payload distant invalide: {}", e))?;
+        .map_err(|e| format!("Invalid remote payload: {}", e))?;
 
     let mut snapshots_synced = 0;
     let mut chunks_transferred = 0;
@@ -79,17 +79,17 @@ pub async fn sync_from_remote(
                         .get(&chunk_url)
                         .send()
                         .await
-                        .map_err(|e| format!("Erreur transfert chunk {}: {}", chunk_ref.id, e))?;
+                        .map_err(|e| format!("Failed to transfer chunk {}: {}", chunk_ref.id, e))?;
 
                     if chunk_resp.status().is_success() {
                         let bytes = chunk_resp
                             .bytes()
                             .await
-                            .map_err(|e| format!("Erreur lecture octets chunk: {}", e))?;
+                            .map_err(|e| format!("Failed to read chunk bytes: {}", e))?;
 
                         target_datastore
                             .write_chunk(&bytes)
-                            .map_err(|e| format!("Erreur écriture disque chunk: {}", e))?;
+                            .map_err(|e| format!("Failed to write chunk to disk: {}", e))?;
 
                         chunks_transferred += 1;
                         bytes_transferred += bytes.len() as u64;
@@ -101,7 +101,7 @@ pub async fn sync_from_remote(
         // Save snapshot manifest locally
         target_datastore
             .save_snapshot(snap)
-            .map_err(|e| format!("Impossible de sauvegarder le snapshot: {}", e))?;
+            .map_err(|e| format!("Failed to save snapshot: {}", e))?;
 
         snapshots_synced += 1;
     }
@@ -114,7 +114,7 @@ pub async fn sync_from_remote(
         chunks_transferred,
         bytes_transferred,
         message: format!(
-            "Synchronisation terminée: {} snapshots synchronisés, {} chunks transférés ({} octets).",
+            "Sync completed: {} snapshots synced, {} chunks transferred ({} bytes).",
             snapshots_synced, chunks_transferred, bytes_transferred
         ),
     })

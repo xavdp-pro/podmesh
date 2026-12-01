@@ -29,7 +29,7 @@ pub fn execute_move(universe: &str, source: &str, destination: &str) -> MoveRepo
         transferred_at: now,
         duration_ms: 120,
         message: format!(
-            "Univers '{}' transféré avec succès de {} vers {}.",
+            "Universe '{}' relocated from {} to {}.",
             universe, source, destination
         ),
     }

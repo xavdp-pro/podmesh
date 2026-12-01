@@ -108,7 +108,7 @@ impl HALedger {
         if !policy_path.exists() {
             return Err(io::Error::new(
                 io::ErrorKind::NotFound,
-                format!("Politique HA introuvable pour l'univers '{}'", universe),
+                format!("HA policy not found for universe '{}'", universe),
             ));
         }
 
@@ -125,10 +125,10 @@ impl HALedger {
     ) -> Result<TakeoverProof, String> {
         let mut policy = self
             .load_policy(universe)
-            .map_err(|e| format!("Erreur chargement politique: {}", e))?;
+            .map_err(|e| format!("Policy load error: {}", e))?;
 
         let auth_key = AuthorityKey::load_or_create(&self.keys_dir, &policy.authority_id)
-            .map_err(|e| format!("Erreur chargement clé autorité: {}", e))?;
+            .map_err(|e| format!("Authority key load error: {}", e))?;
 
         let new_epoch = policy.epoch + 1;
         let now = Utc::now().timestamp();
@@ -145,7 +145,7 @@ impl HALedger {
 
         let signature = auth_key
             .sign_canonical_json(&proof_payload)
-            .map_err(|e| format!("Erreur signature Ed25519: {}", e))?;
+            .map_err(|e| format!("Ed25519 signing error: {}", e))?;
 
         let proof = TakeoverProof {
             method: "rotate".to_string(),

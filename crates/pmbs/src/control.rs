@@ -37,7 +37,7 @@ pub async fn start_control_socket(state: AppState, socket_path: PathBuf) -> std:
     let listener = UnixListener::bind(&socket_path)?;
     use std::os::unix::fs::PermissionsExt;
     fs::set_permissions(&socket_path, fs::Permissions::from_mode(0o600))?;
-    info!(path = %socket_path.display(), "PMBS Control Unix Socket actif");
+    info!(path = %socket_path.display(), "PMBS Control Unix Socket active");
 
     let state = Arc::new(state);
 
@@ -57,7 +57,7 @@ pub async fn start_control_socket(state: AppState, socket_path: PathBuf) -> std:
                                 break;
                             }
                             if line.len() > MAX_CONTROL_LINE {
-                                let err_reply = "{\"ok\":false,\"error\":\"Requête trop volumineuse (dépasse 64KB)\"}\n";
+                                let err_reply = "{\"ok\":false,\"error\":\"Request too large (exceeds 64KB)\"}\n";
                                 let _ = writer.write_all(err_reply.as_bytes()).await;
                                 let _ = writer.flush().await;
                                 break;
@@ -68,7 +68,7 @@ pub async fn start_control_socket(state: AppState, socket_path: PathBuf) -> std:
                                 continue;
                             }
 
-                            debug!(raw = %trimmed, "Commande reçue sur le socket de contrôle PMBS");
+                            debug!(raw = %trimmed, "Command received on PMBS control socket");
 
                             let response = match serde_json::from_str::<ControlRequest>(trimmed) {
                                 Ok(ControlRequest::Ping) => serde_json::json!({
@@ -108,7 +108,7 @@ pub async fn start_control_socket(state: AppState, socket_path: PathBuf) -> std:
                                             "reports": reports
                                         })
                                     } else {
-                                        serde_json::json!({ "ok": false, "error": "Datastore introuvable" })
+                                        serde_json::json!({ "ok": false, "error": "Datastore not found" })
                                     }
                                 }
                                 Err(_) => {
@@ -123,7 +123,7 @@ pub async fn start_control_socket(state: AppState, socket_path: PathBuf) -> std:
                                         }
                                         _ => serde_json::json!({
                                             "ok": false,
-                                            "error": format!("Commande inconnue: '{}'. Actions: ping, status, verify", trimmed)
+                                            "error": format!("Unknown command: '{}'. Actions: ping, status, verify", trimmed)
                                         }),
                                     }
                                 }
@@ -132,7 +132,7 @@ pub async fn start_control_socket(state: AppState, socket_path: PathBuf) -> std:
                             let mut reply = serde_json::to_string(&response).unwrap_or_default();
                             reply.push('\n');
                             if let Err(e) = writer.write_all(reply.as_bytes()).await {
-                                error!(err = %e, "Erreur écriture socket de contrôle PMBS");
+                                error!(err = %e, "Failed to write to PMBS control socket");
                                 break;
                             }
                             let _ = writer.flush().await;
@@ -141,7 +141,7 @@ pub async fn start_control_socket(state: AppState, socket_path: PathBuf) -> std:
                     });
                 }
                 Err(e) => {
-                    warn!(err = %e, "Erreur acceptation socket de contrôle Unix PMBS");
+                    warn!(err = %e, "Failed to accept connection on PMBS Unix control socket");
                 }
             }
         }
@@ -154,7 +154,7 @@ pub async fn query_control_socket(socket_path: &Path, req: &ControlRequest) -> R
     use tokio::net::UnixStream;
     let mut stream = UnixStream::connect(socket_path)
         .await
-        .map_err(|e| format!("Impossible de se connecter au socket '{}': {}", socket_path.display(), e))?;
+        .map_err(|e| format!("Failed to connect to socket '{}': {}", socket_path.display(), e))?;
 
     let mut payload = serde_json::to_string(req).map_err(|e| e.to_string())?;
     payload.push('\n');

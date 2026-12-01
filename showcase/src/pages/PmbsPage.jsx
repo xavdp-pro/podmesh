@@ -28,7 +28,7 @@ export default function PmbsPage() {
   const [addServerModalOpen, setAddServerModalOpen] = useState(false)
   const [newServer, setNewServer] = useState({
     id: 'pmbs-external-01',
-    name: 'PMBS Baremetal Sauvegarde Dédié',
+    name: 'Dedicated Bare-Metal PMBS Backup',
     ip: '198.51.100.252',
     site: 'external',
     hasPodmeshRuntime: false,
@@ -40,7 +40,7 @@ export default function PmbsPage() {
       const res = await api.podmesh.backups()
       setData(res)
     } catch (err) {
-      showToast({ title: 'Erreur PMBS', description: err.message, variant: 'danger' })
+      showToast({ title: 'PMBS Error', description: err.message, variant: 'danger' })
     } finally {
       setLoading(false)
     }
@@ -56,15 +56,15 @@ export default function PmbsPage() {
     try {
       const res = await api.podmesh.timeTravelFork(timeTravelModalBackup.id, branchName)
       showToast({
-        title: 'Branche CoW Créée',
-        description: `Nouvel univers ${res.forkedUniverse?.id} cloné en 310ms!`,
+        title: 'CoW Branch Created',
+        description: `Cloned universe ${res.forkedUniverse?.id} in 310ms!`,
         variant: 'success',
       })
       setTimeTravelModalBackup(null)
       setBranchName('')
       loadData()
     } catch (err) {
-      showToast({ title: 'Échec Time-Travel', description: err.message, variant: 'danger' })
+      showToast({ title: 'Time-Travel Failed', description: err.message, variant: 'danger' })
     }
   }
 
@@ -74,9 +74,9 @@ export default function PmbsPage() {
     try {
       const res = await api.podmesh.restoreFile(restoreFileModalBackup.id, restoreFilePath)
       setRestoreResult(res)
-      showToast({ title: 'Fichier extrait', description: `${res.filePath} extrait avec succès (${res.restoredBytes} octets)`, variant: 'success' })
+      showToast({ title: 'File Restored', description: `${res.filePath} extracted (${res.restoredBytes} bytes)`, variant: 'success' })
     } catch (err) {
-      showToast({ title: 'Échec extraction', description: err.message, variant: 'danger' })
+      showToast({ title: 'Extraction Failed', description: err.message, variant: 'danger' })
     }
   }
 
@@ -84,11 +84,11 @@ export default function PmbsPage() {
     e.preventDefault()
     try {
       await api.podmesh.addPmbsServer(newServer)
-      showToast({ title: 'Serveur PMBS ajouté', description: `Serveur ${newServer.name} configuré (${newServer.hasPodmeshRuntime ? 'avec' : 'SANS'} PodMesh)`, variant: 'success' })
+      showToast({ title: 'PMBS Server Added', description: `Server ${newServer.name} configured (${newServer.hasPodmeshRuntime ? 'with' : 'WITHOUT'} PodMesh)`, variant: 'success' })
       setAddServerModalOpen(false)
       loadData()
     } catch (err) {
-      showToast({ title: 'Échec ajout serveur', description: err.message, variant: 'danger' })
+      showToast({ title: 'Add Server Failed', description: err.message, variant: 'danger' })
     }
   }
 
@@ -112,7 +112,7 @@ export default function PmbsPage() {
             <Shield className="text-accent" size={24} /> PodMesh Backup Server (PMBS)
           </h1>
           <p className="mt-1 text-xs text-fg-muted">
-            Architecture Proxmox Backup Server : Datastores dédupliqués, synchronisation cross-site continue, et Preuve Sandbox Boot-Restore Op 10.
+            Sovereign Backup Server architecture: deduplicated CAS datastores, continuous cross-site sync, and Op 10 Sandbox Boot-Restore verification.
           </p>
         </div>
 
@@ -121,14 +121,14 @@ export default function PmbsPage() {
           onClick={() => setAddServerModalOpen(true)}
           className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-accent-fg shadow-sm hover:opacity-90"
         >
-          <Plus size={15} /> Ajouter Serveur PMBS
+          <Plus size={15} /> Add PMBS Server
         </button>
       </div>
 
       {/* PMBS Dedicated Servers Grid */}
       <section className="space-y-3">
         <h2 className="text-base font-bold text-fg flex items-center gap-2">
-          <Server size={18} className="text-accent" /> Serveurs PMBS Actifs & Datastores Dédupliqués ({servers.length})
+          <Server size={18} className="text-accent" /> Active PMBS Servers & Deduplicated Datastores ({servers.length})
         </h2>
         <div className="grid gap-4 md:grid-cols-2">
           {servers.map((srv) => (
@@ -145,11 +145,11 @@ export default function PmbsPage() {
 
               <div className="mt-3 grid grid-cols-3 gap-2 border-y border-line/60 py-2.5 text-center text-xs">
                 <div>
-                  <p className="text-[10px] uppercase font-bold text-fg-faint">Déduplication</p>
+                  <p className="text-[10px] uppercase font-bold text-fg-faint">Deduplication</p>
                   <p className="mt-1 font-mono font-bold text-emerald-400">{srv.dedupFactor}x</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase font-bold text-fg-faint">Espace Utilisé</p>
+                  <p className="text-[10px] uppercase font-bold text-fg-faint">Used Space</p>
                   <p className="mt-1 font-mono font-bold text-fg">{srv.usedGb} / {srv.totalGb} GiB</p>
                 </div>
                 <div>
@@ -181,10 +181,10 @@ export default function PmbsPage() {
               <tr>
                 <th className="px-4 py-3">Snapshot / ID</th>
                 <th className="px-3 py-3">Univers Source</th>
-                <th className="px-3 py-3">Datastore & Réplique</th>
+                <th className="px-3 py-3">Datastore & Replica</th>
                 <th className="px-3 py-3">Taille (Delta)</th>
                 <th className="px-3 py-3">Preuve Op 10 Boot-Restore</th>
-                <th className="px-3 py-3 text-right">Actions Restauration</th>
+                <th className="px-3 py-3 text-right">Restore Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line/60">
@@ -214,7 +214,7 @@ export default function PmbsPage() {
                         ✓ PASS en {b.op10BootRestore.bootDurationMs}ms ({b.op10BootRestore.targetNode})
                       </div>
                     ) : (
-                      <span className="text-amber-500">En cours de vérification</span>
+                      <span className="text-amber-500">Verification in progress</span>
                     )}
                   </td>
                   <td className="px-3 py-3 text-right">
@@ -226,15 +226,15 @@ export default function PmbsPage() {
                           setRestoreResult(null)
                         }}
                         className="flex items-center gap-1 rounded bg-surface-2 px-2 py-1 text-[11px] font-semibold text-fg hover:bg-surface border border-line"
-                        title="Extraction d'un fichier unitaire"
+                        title="Single file-level restore"
                       >
-                        <FileText size={12} /> Restaurer Fichier
+                        <FileText size={12} /> Restore File
                       </button>
                       <button
                         type="button"
                         onClick={() => setTimeTravelModalBackup(b)}
                         className="flex items-center gap-1 rounded bg-indigo-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-indigo-500 shadow-sm"
-                        title="Créer une branche parallèle temporelle en CoW"
+                        title="Fork an instant CoW time-travel branch"
                       >
                         <GitBranch size={12} /> Time-Machine Fork
                       </button>
@@ -255,7 +255,7 @@ export default function PmbsPage() {
               <GitBranch className="text-indigo-400" size={20} /> Time-Machine CoW Fork
             </h3>
             <p className="mt-1 text-xs text-fg-muted">
-              Ouvrir instantanément une branche temporelle clone en CoW (Copy-on-Write) à partir de <span className="font-mono text-fg">{timeTravelModalBackup.id}</span>.
+              Instantly fork a Copy-on-Write time-travel clone from snapshot <span className="font-mono text-fg">{timeTravelModalBackup.id}</span>.
             </p>
             <form onSubmit={handleTimeTravelFork} className="mt-4 space-y-3 text-xs">
               <div>
@@ -272,7 +272,7 @@ export default function PmbsPage() {
               <div className="rounded-lg bg-surface-2 p-3 font-mono text-[11px] text-fg-muted space-y-1">
                 <div>Univers Source : {timeTravelModalBackup.universeId}</div>
                 <div>Horodatage Snapshot : {timeTravelModalBackup.createdAt}</div>
-                <div>Vitesse de fork estimée : ~310ms (zéro copie disque)</div>
+                <div>Estimated fork latency: ~310ms (zero disk copy)</div>
               </div>
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-line">
                 <button
@@ -280,13 +280,13 @@ export default function PmbsPage() {
                   onClick={() => setTimeTravelModalBackup(null)}
                   className="rounded-lg border border-line px-4 py-2 font-medium text-fg hover:bg-surface-2"
                 >
-                  Annuler
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   className="rounded-lg bg-indigo-600 px-4 py-2 font-bold text-white shadow-sm hover:bg-indigo-500"
                 >
-                  Ouvrir la Branche CoW
+                  Open CoW Branch
                 </button>
               </div>
             </form>
@@ -299,14 +299,14 @@ export default function PmbsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
           <div className="w-full max-w-lg rounded-2xl border border-line bg-surface p-6 shadow-2xl">
             <h3 className="text-lg font-bold text-fg flex items-center gap-2">
-              <FileText className="text-accent" size={20} /> Restauration Unitaire de Fichier (File-Level Restore)
+              <FileText className="text-accent" size={20} /> Single File-Level Restore
             </h3>
             <p className="mt-1 text-xs text-fg-muted">
-              Extraire un fichier précis de l'archive PMBS dédupliquée sans restaurer l'intégralité de la VM.
+              Extract a specific file from the deduplicated PMBS archive without restoring the full VM image.
             </p>
             <form onSubmit={handleRestoreFile} className="mt-4 space-y-3 text-xs">
               <div>
-                <label className="block font-semibold text-fg mb-1">Chemin Absolu du Fichier</label>
+                <label className="block font-semibold text-fg mb-1">Absolute File Path</label>
                 <input
                   type="text"
                   required
@@ -317,7 +317,7 @@ export default function PmbsPage() {
               </div>
 
               <div>
-                <p className="font-semibold text-fg mb-1">Fichiers fréquents dans cette archive :</p>
+                <p className="font-semibold text-fg mb-1">Common files in this snapshot:</p>
                 <div className="flex flex-wrap gap-1.5">
                   {(restoreFileModalBackup.filesPreview || []).map((f) => (
                     <button
@@ -334,7 +334,7 @@ export default function PmbsPage() {
 
               {restoreResult && (
                 <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3">
-                  <div className="font-bold text-emerald-400">✓ Fichier extrait avec succès !</div>
+                  <div className="font-bold text-emerald-400">✓ File extracted!</div>
                   <pre className="mt-2 overflow-x-auto rounded bg-surface p-2 font-mono text-[10px] text-fg-muted">
                     {restoreResult.contentPreview}
                   </pre>
@@ -347,13 +347,13 @@ export default function PmbsPage() {
                   onClick={() => setRestoreFileModalBackup(null)}
                   className="rounded-lg border border-line px-4 py-2 font-medium text-fg hover:bg-surface-2"
                 >
-                  Fermer
+                  Close
                 </button>
                 <button
                   type="submit"
                   className="rounded-lg bg-accent px-4 py-2 font-bold text-accent-fg shadow-sm hover:opacity-90"
                 >
-                  Extraire le Fichier
+                  Extract File
                 </button>
               </div>
             </form>
@@ -361,17 +361,17 @@ export default function PmbsPage() {
         </div>
       )}
 
-      {/* Modal Ajout Serveur PMBS */}
+      {/* Add PMBS Server Modal */}
       {addServerModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
           <div className="w-full max-w-lg rounded-2xl border border-line bg-surface p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-fg">Ajouter un Serveur PMBS</h3>
+            <h3 className="text-lg font-bold text-fg">Add a PMBS Server</h3>
             <p className="mt-1 text-xs text-fg-muted">
-              Note essentielle : Le PodMesh Backup Server peut être installé sur n'importe quel serveur Linux <strong>avec OU sans PodMesh</strong>.
+              Key capability: PodMesh Backup Server runs on any Linux host <strong>with OR without PodMesh</strong> installed.
             </p>
             <form onSubmit={handleAddServer} className="mt-4 space-y-3 text-xs">
               <div>
-                <label className="block font-semibold text-fg mb-1">Identifiant Serveur</label>
+                <label className="block font-semibold text-fg mb-1">Server Identifier</label>
                 <input
                   type="text"
                   required
@@ -402,7 +402,7 @@ export default function PmbsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-fg mb-1">Capacité Datastore (GiB)</label>
+                  <label className="block font-semibold text-fg mb-1">Datastore Capacity (GiB)</label>
                   <input
                     type="number"
                     value={newServer.totalGb}
@@ -420,7 +420,7 @@ export default function PmbsPage() {
                     className="h-4 w-4 rounded border-line text-accent"
                   />
                   <span className="font-semibold text-fg">
-                    PodMesh Runtime est installé sur ce serveur (si décoché : serveur autonome sans PodMesh)
+                    PodMesh Runtime is installed on this host (unchecked = standalone host without PodMesh)
                   </span>
                 </label>
               </div>
@@ -431,13 +431,13 @@ export default function PmbsPage() {
                   onClick={() => setAddServerModalOpen(false)}
                   className="rounded-lg border border-line px-4 py-2 font-medium text-fg hover:bg-surface-2"
                 >
-                  Annuler
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   className="rounded-lg bg-accent px-4 py-2 font-bold text-accent-fg shadow-sm hover:opacity-90"
                 >
-                  Enregistrer Serveur PMBS
+                  Save PMBS Server
                 </button>
               </div>
             </form>

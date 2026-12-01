@@ -224,7 +224,7 @@ async fn main() -> ExitCode {
             let ledger = match HALedger::new(Some(&ledger_dir)) {
                 Ok(l) => l,
                 Err(e) => {
-                    eprintln!("Erreur initialisation ledger HA: {}", e);
+                    eprintln!("HA ledger initialization error: {}", e);
                     return ExitCode::FAILURE;
                 }
             };
@@ -240,7 +240,7 @@ async fn main() -> ExitCode {
                         println!("{}", serde_json::to_string_pretty(&pol).unwrap());
                     }
                     Err(e) => {
-                        eprintln!("Erreur déclaration politique: {}", e);
+                        eprintln!("Policy declaration error: {}", e);
                         return ExitCode::FAILURE;
                     }
                 },
@@ -253,7 +253,7 @@ async fn main() -> ExitCode {
                         println!("{}", serde_json::to_string_pretty(&proof).unwrap());
                     }
                     Err(e) => {
-                        eprintln!("Erreur rotation d'époque: {}", e);
+                        eprintln!("Epoch rotation error: {}", e);
                         return ExitCode::FAILURE;
                     }
                 },
@@ -262,7 +262,7 @@ async fn main() -> ExitCode {
                         println!("{}", serde_json::to_string_pretty(&pol).unwrap());
                     }
                     Err(e) => {
-                        eprintln!("Erreur inspection: {}", e);
+                        eprintln!("Inspection error: {}", e);
                         return ExitCode::FAILURE;
                     }
                 },
@@ -273,7 +273,7 @@ async fn main() -> ExitCode {
             let mgr = match ReplicationManager::new(&ledger_dir) {
                 Ok(m) => m,
                 Err(e) => {
-                    eprintln!("Erreur réplication: {}", e);
+                    eprintln!("Replication error: {}", e);
                     return ExitCode::FAILURE;
                 }
             };
@@ -290,7 +290,7 @@ async fn main() -> ExitCode {
                         println!("{}", serde_json::to_string_pretty(&cfg).unwrap());
                     }
                     Err(e) => {
-                        eprintln!("Erreur configuration: {}", e);
+                        eprintln!("Configuration error: {}", e);
                         return ExitCode::FAILURE;
                     }
                 },
@@ -299,7 +299,7 @@ async fn main() -> ExitCode {
                         println!("{}", serde_json::to_string_pretty(&report).unwrap());
                     }
                     Err(e) => {
-                        eprintln!("Erreur run réplication: {}", e);
+                        eprintln!("Replication run error: {}", e);
                         return ExitCode::FAILURE;
                     }
                 },
@@ -308,7 +308,7 @@ async fn main() -> ExitCode {
                         println!("{}", serde_json::to_string_pretty(&cfg).unwrap());
                     }
                     Err(e) => {
-                        eprintln!("Erreur statut: {}", e);
+                        eprintln!("Status error: {}", e);
                         return ExitCode::FAILURE;
                     }
                 },
@@ -333,7 +333,7 @@ async fn main() -> ExitCode {
                     println!("{}", serde_json::to_string_pretty(&outcome).unwrap());
                 }
                 Err(e) => {
-                    eprintln!("Erreur self-fence: {}", e);
+                    eprintln!("Self-fence error: {}", e);
                     return ExitCode::FAILURE;
                 }
             },
@@ -342,7 +342,7 @@ async fn main() -> ExitCode {
                     println!("{}", serde_json::to_string_pretty(&outcome).unwrap());
                 }
                 Err(e) => {
-                    eprintln!("Erreur boot-restore: {}", e);
+                    eprintln!("Boot-restore error: {}", e);
                     return ExitCode::FAILURE;
                 }
             },

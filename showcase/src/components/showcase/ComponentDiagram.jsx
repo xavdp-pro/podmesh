@@ -36,7 +36,7 @@ function Box({ x, y, width, height = 112, lines, accent = false }) {
 }
 
 export default function ComponentDiagram({ section, locale }) {
-  const copy = COPY[locale] || COPY.fr
+  const copy = COPY[locale] || COPY.en
   const diagram = copy[section]
   const id = useId().replace(/:/g, '')
   const mesh = section === 'meshfs'
