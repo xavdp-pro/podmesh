@@ -1,17 +1,19 @@
 # Modules & Ecosystem Composition — podmesh (v2.5.6)
 
-In **v2.5.6** (**SHAPER Modular Ecosystem Suite**), `podmesh` serves as the sovereign container, micro-VM Space, and universe orchestrator at the center of a modular suite of 11 public repositories and companion `-lab` workshops.
+In **v2.5.6** (**SHAPER Modular Ecosystem Suite**), `podmesh` serves as the sovereign container, micro-VM Space, and universe orchestrator at the center of a modular suite of 13 public repositories and companion `-lab` workshops.
 
 Each module can be deployed and updated independently on Linux / Proxmox VE / Kubernetes / iSCSI hosts and macOS / Windows workstations, or composed into the complete PodMesh sovereign stack. **Installation and configuration across all modules are 100% AI-First and headless (CLI / Unix Sockets / JSON) — see [`AI_INSTALL_AND_CONFIG.md`](AI_INSTALL_AND_CONFIG.md).**
 
 ---
 
-## 1. The 11 Canonical Public Repositories & Private Lab Companions
+## 1. The 13 Canonical Public Repositories & Private Lab Companions
 
 | Component | Public Product Repository | Private Lab Companion | Version | Role & Scope |
 | :--- | :--- | :--- | :---: | :--- |
 | **PodMesh Core** | [`xavdp-pro/podmesh`](https://github.com/xavdp-pro/podmesh) | [`xavdp-pro/podmesh-lab`](https://github.com/xavdp-pro/podmesh-lab) | `v2.5.6` | Sovereign Podman & Framekernel Space orchestrator, `podmesh-membrane-init` contract compiler/attestor, `podmesh-node` & `podmesh-manager` MariaDB units, Ed25519 epoch fencing, and `podmesh-ctl` CLI. |
 | **MeshFS** | [`xavdp-pro/podmesh-meshfs`](https://github.com/xavdp-pro/podmesh-meshfs) | [`xavdp-pro/podmesh-meshfs-lab`](https://github.com/xavdp-pro/podmesh-meshfs-lab) | `v2.5.6` | 4 MiB BLAKE3 Content-Addressable Storage (CAS) distributed & P2P filesystem (`podmesh-meshfs` Pure Rust daemon across Linux FUSE/NBD, macOS FUSE-T, and Windows WinFsp). |
+| **MeshSQL** | [`xavdp-pro/podmesh-meshsql`](https://github.com/xavdp-pro/podmesh-meshsql) | [`xavdp-pro/podmesh-meshsql-lab`](https://github.com/xavdp-pro/podmesh-meshsql-lab) | `v2.6.0` | Safe-Rust 1-to-N P2P distributed relational SQL engine (`meshsql`): OpenRaft 0.9.21, single-`fdatasync` binary segment log, multiplexed `MSF1` binary wire, SQLite 3.54.1 WAL STRICT, 64 KiB BLAKE3 CAS differential snapshots, generation self-healing, and `RANGE`/`HASH` Multi-Raft partitions. |
+| **MeshSQL Node SDK** | [`xavdp-pro/podmesh-meshsql-node`](https://github.com/xavdp-pro/podmesh-meshsql-node) | [`xavdp-pro/podmesh-meshsql-node-lab`](https://github.com/xavdp-pro/podmesh-meshsql-node-lab) | `v2.6.0` | Official zero-dependency Node.js ESM SDK (`@podmesh/meshsql`) speaking multiplexed `MSF1` binary frames over `0600` Unix Domain Sockets & `TCP_NODELAY` sockets. |
 | **MeshFS S3** | [`xavdp-pro/podmesh-meshfs-s3`](https://github.com/xavdp-pro/podmesh-meshfs-s3) | [`xavdp-pro/podmesh-meshfs-s3-lab`](https://github.com/xavdp-pro/podmesh-meshfs-s3-lab) | `v2.5.6` | Pure-Rust zero-duplication S3 Object Gateway (`meshfs-s3`) with thin-provisioned shared `AccountQuota` envelopes, `allowed_bucket` scoped SigV4 keys, and WORM Object Lock. |
 | **PMBS** | [`xavdp-pro/podmesh-pmbs`](https://github.com/xavdp-pro/podmesh-pmbs) | [`xavdp-pro/podmesh-pmbs-lab`](https://github.com/xavdp-pro/podmesh-pmbs-lab) | `v2.5.6` | PodMesh Backup Server (`pmbs`) in Pure Rust: 4 MiB BLAKE3 CAS deduplication, immutable snapshots, cross-site sync, and `OP10` live KVM sandbox boot proofs. |
 | **PVE Plugin** | [`xavdp-pro/podmesh-pve-plugin`](https://github.com/xavdp-pro/podmesh-pve-plugin) | [`xavdp-pro/podmesh-pve-plugin-lab`](https://github.com/xavdp-pro/podmesh-pve-plugin-lab) | `v2.5.6` | Native Proxmox VE storage plugin (`PVE::Storage::Custom::MeshFSPlugin`) for QEMU/KVM disks, LXC rootdirs, and VZDump backups. |

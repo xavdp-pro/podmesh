@@ -22,20 +22,22 @@ Before executing any installation or configuration command on a target host, the
 
 ---
 
-## 2. Ecosystem Deployment Order (The 8 Infrastructure Components)
+## 2. Ecosystem Deployment Order (The 10 Infrastructure & Data Components)
 
-When an AI agent provisions a complete PodMesh v2.5.6 node or Proxmox VE / Kubernetes / iSCSI cluster from scratch, it deploys the repositories in this exact dependency order:
+When an AI agent provisions a complete PodMesh v2.5.6 / MeshSQL v2.6.0 node or Proxmox VE / Kubernetes / iSCSI cluster from scratch, it deploys the repositories in this exact dependency order:
 
 | Step | Component Repository | Binary / Artifact | Control Socket / Endpoint | AI Configuration Guide |
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | [`xavdp-pro/podmesh-installer`](https://github.com/xavdp-pro/podmesh-installer) | `podmesh-installerd` / `.deb` | `/run/podmesh/installer.sock` (JSON IPC) | `podmesh-installer/AI_INSTALL_AND_CONFIG.md` |
 | **2** | [`xavdp-pro/podmesh-meshfs`](https://github.com/xavdp-pro/podmesh-meshfs) | `/usr/bin/meshfs` | `/var/lib/meshfs/meshfs.sock` & `127.0.0.1:7443` | `podmesh-meshfs/AI_INSTALL_AND_CONFIG.md` |
-| **3** | [`xavdp-pro/podmesh-meshfs-s3`](https://github.com/xavdp-pro/podmesh-meshfs-s3) | `/usr/bin/meshfs-s3` | `/var/lib/meshfs/s3.sock` & `127.0.0.1:9000` | `podmesh-meshfs-s3/AI_INSTALL_AND_CONFIG.md` |
-| **4** | [`xavdp-pro/podmesh-pve-plugin`](https://github.com/xavdp-pro/podmesh-pve-plugin) | `MeshFSPlugin.pm` *(Proxmox only)* | `pvesm` CLI & `/etc/pve/storage.cfg` | `podmesh-pve-plugin/AI_INSTALL_AND_CONFIG.md` |
-| **5** | [`xavdp-pro/podmesh-csi`](https://github.com/xavdp-pro/podmesh-csi) | `/usr/bin/podmesh-csi` *(K8s/Nomad)* | `/csi/csi.sock` (CSI v1.9 gRPC) | `podmesh-csi/README.md` |
-| **6** | [`xavdp-pro/podmesh-iscsi`](https://github.com/xavdp-pro/podmesh-iscsi) | `/usr/bin/podmesh-iscsi` *(ESXi/Hyper-V)* | `127.0.0.1:3260` / WireGuard `:3260` | `podmesh-iscsi/README.md` |
-| **7** | [`xavdp-pro/podmesh-pmbs`](https://github.com/xavdp-pro/podmesh-pmbs) | `/usr/bin/pmbs` | `/var/lib/pmbs/pmbs.sock` & `127.0.0.1:8007` | `podmesh-pmbs/AI_INSTALL_AND_CONFIG.md` |
-| **8** | [`xavdp-pro/podmesh`](https://github.com/xavdp-pro/podmesh) *(this repo)* | `podmeshd`, `podmesh-ctl` | `/run/podmesh/api.sock` & `/var/lib/podmesh` | Sections 3–6 below |
+| **3** | [`xavdp-pro/podmesh-meshsql`](https://github.com/xavdp-pro/podmesh-meshsql) | `/usr/bin/meshsql` | `/run/meshsql/meshsql.sock` & `127.0.0.1:7445` (`MSF1` + HTTP) | `podmesh-meshsql/AI_INSTALL_AND_CONFIG.md` |
+| **4** | [`xavdp-pro/podmesh-meshsql-node`](https://github.com/xavdp-pro/podmesh-meshsql-node) | `/usr/share/meshsql/node` (`@podmesh/meshsql`) | Native `MSF1` binary framing over UDS / `TCP_NODELAY` | `podmesh-meshsql-node/README.md` |
+| **5** | [`xavdp-pro/podmesh-meshfs-s3`](https://github.com/xavdp-pro/podmesh-meshfs-s3) | `/usr/bin/meshfs-s3` | `/var/lib/meshfs/s3.sock` & `127.0.0.1:9000` | `podmesh-meshfs-s3/AI_INSTALL_AND_CONFIG.md` |
+| **6** | [`xavdp-pro/podmesh-pve-plugin`](https://github.com/xavdp-pro/podmesh-pve-plugin) | `MeshFSPlugin.pm` *(Proxmox only)* | `pvesm` CLI & `/etc/pve/storage.cfg` | `podmesh-pve-plugin/AI_INSTALL_AND_CONFIG.md` |
+| **7** | [`xavdp-pro/podmesh-csi`](https://github.com/xavdp-pro/podmesh-csi) | `/usr/bin/podmesh-csi` *(K8s/Nomad)* | `/csi/csi.sock` (CSI v1.9 gRPC) | `podmesh-csi/README.md` |
+| **8** | [`xavdp-pro/podmesh-iscsi`](https://github.com/xavdp-pro/podmesh-iscsi) | `/usr/bin/podmesh-iscsi` *(ESXi/Hyper-V)* | `127.0.0.1:3260` / WireGuard `:3260` | `podmesh-iscsi/README.md` |
+| **9** | [`xavdp-pro/podmesh-pmbs`](https://github.com/xavdp-pro/podmesh-pmbs) | `/usr/bin/pmbs` | `/var/lib/pmbs/pmbs.sock` & `127.0.0.1:8007` | `podmesh-pmbs/AI_INSTALL_AND_CONFIG.md` |
+| **10** | [`xavdp-pro/podmesh`](https://github.com/xavdp-pro/podmesh) *(this repo)* | `podmeshd`, `podmesh-ctl` | `/run/podmesh/api.sock` & `/var/lib/podmesh` | Sections 3–6 below |
 
 *(Note: `podmesh-cockpit` and `podmesh-docs` are web surfaces and are intentionally excluded from core infrastructure deployment.)*
 
@@ -51,7 +53,7 @@ sudo chmod 0644 /etc/apt/keyrings/xavdp.gpg
 printf '%s\n' 'deb [signed-by=/etc/apt/keyrings/xavdp.gpg] https://deb.xavdp.pro/podmesh trixie-stable main' \
   | sudo tee /etc/apt/sources.list.d/podmesh.list
 sudo apt update
-sudo apt install -y podmesh podmesh-cli podmesh-meshfs podmesh-meshfs-s3 podmesh-backup-server podmesh-pve-plugin podmesh-csi podmesh-iscsi podmesh-installer
+sudo apt install -y podmesh podmesh-cli podmesh-meshfs podmesh-meshfs-s3 podmesh-meshsql podmesh-meshsql-node podmesh-backup-server podmesh-pve-plugin podmesh-csi podmesh-iscsi podmesh-installer
 ```
 
 ---
