@@ -224,7 +224,7 @@ export default function FractalsPage() {
             <thead className="border-b border-line bg-surface-2/60 text-fg-muted uppercase tracking-wider text-[10px]">
               <tr>
                 <th className="px-4 py-3">Ligne / ID</th>
-                <th className="px-3 py-3">Gouverneur</th>
+                <th className="px-3 py-3">Governor</th>
                 <th className="px-3 py-3">Compte / Client</th>
                 <th className="px-3 py-3">Machine Cible</th>
                 <th className="px-3 py-3">Ledger State</th>
@@ -274,7 +274,7 @@ export default function FractalsPage() {
             </p>
             <form onSubmit={handleDesireSubmit} className="mt-4 space-y-3 text-xs">
               <div>
-                <label className="block font-semibold text-fg mb-1">Gouverneur Cible</label>
+                <label className="block font-semibold text-fg mb-1">Target Governor</label>
                 <Select
                   value={newDesire.governorId}
                   onChange={(val) => setNewDesire({ ...newDesire, governorId: val })}

@@ -110,7 +110,7 @@ export default function ApiDocsPage() {
             <Code2 size={20} className="text-emerald-400" />
             <ExternalLink size={14} className="text-fg-muted group-hover:text-emerald-400" />
           </div>
-          <h3 className="mt-2 text-sm font-bold text-fg">Statut Canonique status.json</h3>
+          <h3 className="mt-2 text-sm font-bold text-fg">Canonical status.json Schema</h3>
           <p className="mt-1 text-xs text-fg-muted">
             Canonical SHAPER OS v1.15 health payload: PURRING state, heartbeat timestamps, and quorum epoch.
           </p>

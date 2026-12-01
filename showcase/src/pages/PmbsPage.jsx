@@ -182,7 +182,7 @@ export default function PmbsPage() {
                 <th className="px-4 py-3">Snapshot / ID</th>
                 <th className="px-3 py-3">Univers Source</th>
                 <th className="px-3 py-3">Datastore & Replica</th>
-                <th className="px-3 py-3">Taille (Delta)</th>
+                <th className="px-3 py-3">Size (Delta)</th>
                 <th className="px-3 py-3">Preuve Op 10 Boot-Restore</th>
                 <th className="px-3 py-3 text-right">Restore Actions</th>
               </tr>

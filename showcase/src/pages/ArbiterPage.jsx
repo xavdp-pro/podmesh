@@ -193,7 +193,7 @@ export default function ArbiterPage() {
                     <span className="font-mono font-bold text-fg">{rel.universeId}</span>
                     <span className="text-fg-muted">{rel.account}</span>
                     <span className="font-mono text-emerald-400">Op 10 Boot Proof Verified: Yes ✓</span>
-                    <span className="text-sky-400 font-mono">Bascule {rel.from} ➔ {rel.to}</span>
+                    <span className="text-sky-400 font-mono">Failover {rel.from} ➔ {rel.to}</span>
                   </div>
                 ))}
               </div>

@@ -264,7 +264,7 @@ export default function FractalMapPage() {
         {/* Node Inspector Side Panel */}
         <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
           <h3 className="text-sm font-bold text-fg flex items-center gap-2 border-b border-line pb-3">
-            <Eye size={16} className="text-accent" /> Inspecteur de Juridiction
+            <Eye size={16} className="text-accent" /> Jurisdiction Inspector
           </h3>
 
           {selectedNode ? (

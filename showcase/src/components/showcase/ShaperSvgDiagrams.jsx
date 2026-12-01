@@ -231,11 +231,11 @@ export function MeshFsSvgDiagram({ activeDriver = 'zfs' }) {
         <text x="48" y="94" fill="#94a3b8" fontSize="11">Large files or VM disk images</text>
         <g transform="translate(48, 106)">
           <rect x="0" y="0" width="60" height="28" rx="6" fill="#3b82f6" fillOpacity="0.2" stroke="#3b82f6" />
-          <text x="30" y="18" textAnchor="middle" fill="#60a5fa" fontSize="10" fontWeight="700">4 Mo #1</text>
+          <text x="30" y="18" textAnchor="middle" fill="#60a5fa" fontSize="10" fontWeight="700">4 MB #1</text>
           <rect x="70" y="0" width="60" height="28" rx="6" fill="#3b82f6" fillOpacity="0.2" stroke="#3b82f6" />
-          <text x="100" y="18" textAnchor="middle" fill="#60a5fa" fontSize="10" fontWeight="700">4 Mo #2</text>
+          <text x="100" y="18" textAnchor="middle" fill="#60a5fa" fontSize="10" fontWeight="700">4 MB #2</text>
           <rect x="140" y="0" width="60" height="28" rx="6" fill="#3b82f6" fillOpacity="0.2" stroke="#3b82f6" />
-          <text x="170" y="18" textAnchor="middle" fill="#60a5fa" fontSize="10" fontWeight="700">4 Mo #3</text>
+          <text x="170" y="18" textAnchor="middle" fill="#60a5fa" fontSize="10" fontWeight="700">4 MB #3</text>
         </g>
         <text x="48" y="152" fill="#64748b" fontSize="10">Hardware SIMD BLAKE3 / SHA-256 hashing</text>
 
@@ -243,9 +243,9 @@ export function MeshFsSvgDiagram({ activeDriver = 'zfs' }) {
         <path d="M 292 107 L 350 107" stroke="#38bdf8" strokeWidth="2" strokeDasharray="4 4" />
         <polygon points="350,103 358,107 350,111" fill="#38bdf8" />
 
-        {/* NIVEAU 2 : Arbre d'Inodes de Merkle */}
+        {/* LEVEL 2: Merkle Inode Tree */}
         <rect x="360" y="52" width="310" height="150" rx="10" fill="#142019" stroke="#38bdf8" strokeWidth="1.5" />
-        <text x="376" y="74" fill="#38bdf8" fontSize="13" fontWeight="800">2. Arbre d'Inodes de Merkle (CoW)</text>
+        <text x="376" y="74" fill="#38bdf8" fontSize="13" fontWeight="800">2. Merkle Inode Tree (CoW)</text>
         
         {/* Merkle Nodes */}
         <g transform="translate(376, 88)">
@@ -365,13 +365,13 @@ export function FederationDualLabSvgDiagram({ activeSite = 'all' }) {
           <text x="20" y="26" fill="#a5b4fc" fontSize="14" fontWeight="800">
             PRIMARY REGION (Site A · Active Quorum)
           </text>
-          <text x="320" y="26" fill="#10b981" fontSize="11" fontWeight="700">Actif Ingress</text>
+          <text x="320" y="26" fill="#10b981" fontSize="11" fontWeight="700">Active Ingress</text>
 
           {/* Managers Quorum */}
           <rect x="20" y="56" width="380" height="82" rx="8" fill="#0f172a" stroke="#334155" />
           <text x="36" y="78" fill="#f8fafc" fontSize="12" fontWeight="700">PodMesh Controllers (Ed25519 Distributed Consensus)</text>
           <rect x="36" y="90" width="110" height="34" rx="6" fill="#1e1b4b" stroke="#6366f1" />
-          <text x="91" y="107" textAnchor="middle" fill="#c7d2fe" fontSize="10" fontWeight="700">Leader Actif</text>
+          <text x="91" y="107" textAnchor="middle" fill="#c7d2fe" fontSize="10" fontWeight="700">Active Leader</text>
           <text x="91" y="119" textAnchor="middle" fill="#818cf8" fontSize="8">Controller 01</text>
 
           <rect x="156" y="90" width="110" height="34" rx="6" fill="#1e1b4b" stroke="#6366f1" />
@@ -410,21 +410,21 @@ export function FederationDualLabSvgDiagram({ activeSite = 'all' }) {
           <text x="20" y="26" fill="#7dd3fc" fontSize="14" fontWeight="800">
             REMOTE REGION (Site B · Replicated Mirror)
           </text>
-          <text x="320" y="26" fill="#38bdf8" fontSize="11" fontWeight="700">Miroir HA</text>
+          <text x="320" y="26" fill="#38bdf8" fontSize="11" fontWeight="700">HA Mirror</text>
 
-          {/* Managers Quorum Miroir */}
+          {/* Mirror Quorum Managers */}
           <rect x="20" y="56" width="380" height="82" rx="8" fill="#0f172a" stroke="#334155" />
           <text x="36" y="78" fill="#f8fafc" fontSize="12" fontWeight="700">Mirror PodMesh Controllers (Continuous Ed25519 Sync)</text>
           <rect x="36" y="90" width="110" height="34" rx="6" fill="#082f49" stroke="#0ea5e9" />
-          <text x="91" y="107" textAnchor="middle" fill="#bae6fd" fontSize="10" fontWeight="700">Miroir 01</text>
+          <text x="91" y="107" textAnchor="middle" fill="#bae6fd" fontSize="10" fontWeight="700">Mirror 01</text>
           <text x="91" y="119" textAnchor="middle" fill="#38bdf8" fontSize="8">HA Replica</text>
 
           <rect x="156" y="90" width="110" height="34" rx="6" fill="#082f49" stroke="#0ea5e9" />
-          <text x="211" y="107" textAnchor="middle" fill="#bae6fd" fontSize="10" fontWeight="700">Miroir 02</text>
+          <text x="211" y="107" textAnchor="middle" fill="#bae6fd" fontSize="10" fontWeight="700">Mirror 02</text>
           <text x="211" y="119" textAnchor="middle" fill="#38bdf8" fontSize="8">HA Replica</text>
 
           <rect x="276" y="90" width="110" height="34" rx="6" fill="#082f49" stroke="#0ea5e9" />
-          <text x="331" y="107" textAnchor="middle" fill="#bae6fd" fontSize="10" fontWeight="700">Arbitre Miroir</text>
+          <text x="331" y="107" textAnchor="middle" fill="#bae6fd" fontSize="10" fontWeight="700">Mirror Arbiter</text>
           <text x="331" y="119" textAnchor="middle" fill="#38bdf8" fontSize="8">HA Witness</text>
 
           {/* Proxmox VE Hypervisor & MeshFS Compute Nodes */}
